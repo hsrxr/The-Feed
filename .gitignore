@@ -121,3 +121,4 @@ venv/
 
 # Manus logs
 .manus-logs/
+.github/workflows/
