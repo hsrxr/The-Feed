@@ -1,0 +1,92 @@
+# Personal Feed - 信息源配置
+# 添加/删除信息源只需修改本文件，无需改动代码
+
+sources:
+  # ===== 个人博客 =====
+  - id: sam_altman
+    name: Sam Altman
+    type: rss
+    url: https://blog.samaltman.com/posts.atom
+    category: blog
+    priority: high
+    extract_mode: insights  # insights = 提取金句洞察, summary = 摘要
+
+  - id: sinyalee
+    name: Sinyalee
+    type: rss
+    url: https://sinyalee.com/feed/
+    category: blog
+    priority: medium
+    extract_mode: insights
+
+  # ===== 学术论文 =====
+  - id: arxiv_ai
+    name: arXiv - cs.AI
+    type: rss
+    url: http://export.arxiv.org/rss/cs.AI
+    category: research
+    priority: high
+    extract_mode: summary
+    max_items: 5
+
+  - id: arxiv_lg
+    name: arXiv - cs.LG
+    type: rss
+    url: http://export.arxiv.org/rss/cs.LG
+    category: research
+    priority: high
+    extract_mode: summary
+    max_items: 5
+
+  # ===== 公司动态 =====
+  - id: nvidia_ir
+    name: NVIDIA Investor Relations
+    type: rss
+    url: https://nvidianews.nvidia.com/releases.xml
+    category: market
+    priority: high
+    extract_mode: news
+
+  - id: openai_blog
+    name: OpenAI Blog
+    type: rss
+    url: https://openai.com/blog/rss.xml
+    category: tech
+    priority: high
+    extract_mode: insights
+
+  - id: anthropic_news
+    name: Anthropic News
+    type: rss
+    url: https://www.anthropic.com/news/rss.xml
+    category: tech
+    priority: high
+    extract_mode: insights
+
+  # ===== 科技新闻 =====
+  - id: hacker_news
+    name: Hacker News Top
+    type: rss
+    url: https://hnrss.org/frontpage?points=200
+    category: tech
+    priority: medium
+    extract_mode: news
+    max_items: 10
+
+  # ===== 金融机构研报 =====
+  - id: gmo_insights
+    name: GMO Research Library
+    type: rss
+    url: https://www.gmo.com/asia/research-library/feed/
+    category: finance
+    priority: medium
+    extract_mode: summary
+
+# 全局设置
+settings:
+  fetch_window_hours: 48      # 只处理最近 48 小时内的内容
+  max_cards_per_run: 50       # 每次运行最多生成的卡片数
+  min_card_length: 30         # 卡片正文最少字数
+  max_card_length: 400        # 卡片正文最多字数
+  output_path: data/feed_items.json
+  archive_dir: data/archive

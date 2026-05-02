@@ -1,0 +1,7 @@
+feedparser==6.0.11
+requests==2.32.3
+PyYAML==6.0.2
+beautifulsoup4==4.12.3
+openai==1.54.4
+python-dateutil==2.9.0
+tenacity==9.0.0

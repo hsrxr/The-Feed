@@ -3,11 +3,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Personal Feed - Editorial Newsstand 设计系统
+ * ----------------------------------------------
+ * 灵感：The New Yorker × Monocle × Substack
+ * 主色：奶油白 #FBF8F3 + 深墨黑 #1A1A1A + 酒红 #7C2D12
+ * 字体：Playfair Display（装饰）+ Source Serif（正文）+ Noto Serif SC（中文）+ Inter（元数据）
+ */
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -40,86 +49,135 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* 自定义编辑部主题颜色（使用品牌色直接命名） */
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-wine: var(--wine);
+  --color-sepia: var(--sepia);
+
+  /* 字体系列 */
+  --font-display: 'Playfair Display', 'Noto Serif SC', Georgia, serif;
+  --font-serif: 'Source Serif 4', 'Noto Serif SC', Georgia, serif;
+  --font-sc: 'Noto Serif SC', 'Source Serif 4', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.235 0.015 65);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.015 65);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.015 65);
-  --secondary: oklch(0.98 0.001 286.375);
-  --secondary-foreground: oklch(0.4 0.015 65);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.141 0.005 285.823);
+  /* 编辑部品牌色（OKLCH） */
+  --cream: oklch(0.972 0.013 87);          /* #FBF8F3 奶油纸 */
+  --cream-deep: oklch(0.945 0.018 84);     /* #F2EBDC 略深米色 */
+  --ink: oklch(0.235 0.005 65);            /* #1A1A1A 深墨黑 */
+  --ink-soft: oklch(0.42 0.008 65);        /* #545148 柔和墨色 */
+  --wine: oklch(0.42 0.13 30);             /* #7C2D12 酒红 */
+  --wine-bright: oklch(0.55 0.16 28);      /* 强调高亮酒红 */
+  --sepia: oklch(0.62 0.06 65);            /* 老照片棕褐 */
+
+  --primary: var(--wine);
+  --primary-foreground: var(--cream);
+
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --card: var(--cream);
+  --card-foreground: var(--ink);
+  --popover: var(--cream);
+  --popover-foreground: var(--ink);
+  --secondary: var(--cream-deep);
+  --secondary-foreground: var(--ink);
+  --muted: var(--cream-deep);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--cream-deep);
+  --accent-foreground: var(--wine);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.235 0.015 65);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.623 0.214 259.815);
+  --border: oklch(0.88 0.015 75);
+  --input: oklch(0.88 0.015 75);
+  --ring: var(--wine);
+
+  --chart-1: var(--wine);
+  --chart-2: var(--ink-soft);
+  --chart-3: var(--sepia);
+  --chart-4: var(--cream-deep);
+  --chart-5: var(--ink);
+
+  --sidebar: var(--cream);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--wine);
+  --sidebar-primary-foreground: var(--cream);
+  --sidebar-accent: var(--cream-deep);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: oklch(0.88 0.015 75);
+  --sidebar-ring: var(--wine);
+
+  --radius: 0.25rem; /* 杂志感更克制的圆角 */
 }
 
 .dark {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-500);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.85 0.005 65);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.85 0.005 65);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.85 0.005 65);
-  --secondary: oklch(0.24 0.006 286.033);
-  --secondary-foreground: oklch(0.7 0.005 65);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground:  oklch(0.92 0.005 65);
+  /* 夜间阅读模式 - 暖墨色背景 */
+  --cream: oklch(0.18 0.008 60);
+  --cream-deep: oklch(0.225 0.008 60);
+  --ink: oklch(0.92 0.012 80);
+  --ink-soft: oklch(0.72 0.012 75);
+  --wine: oklch(0.62 0.16 28);
+  --sepia: oklch(0.5 0.05 65);
+
+  --primary: var(--wine);
+  --primary-foreground: var(--cream);
+
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --card: var(--cream-deep);
+  --card-foreground: var(--ink);
+  --popover: var(--cream-deep);
+  --popover-foreground: var(--ink);
+  --secondary: var(--cream-deep);
+  --secondary-foreground: var(--ink);
+  --muted: var(--cream-deep);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--cream-deep);
+  --accent-foreground: var(--wine);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.488 0.243 264.376);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.85 0.005 65);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground:  oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.488 0.243 264.376);
+  --border: oklch(0.32 0.012 60);
+  --input: oklch(0.32 0.012 60);
+  --ring: var(--wine);
+
+  --sidebar: var(--cream-deep);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--wine);
+  --sidebar-primary-foreground: var(--cream);
+  --sidebar-accent: var(--cream-deep);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: oklch(0.32 0.012 60);
+  --sidebar-ring: var(--wine);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
+
+  html, body {
+    /* 给整个 body 加上纸张颗粒纹理 */
+    background-color: var(--cream);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-feature-settings: "kern", "liga", "onum";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
+
+  body {
+    /* 微弱的颗粒噪点叠加，模拟纸张质感 */
+    background-image:
+      radial-gradient(circle at 25% 30%, oklch(0.88 0.025 70 / 0.12) 0%, transparent 60%),
+      radial-gradient(circle at 75% 70%, oklch(0.85 0.02 65 / 0.10) 0%, transparent 55%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [type="button"]:not(:disabled),
@@ -131,27 +189,20 @@
   input[type="radio"]:not(:disabled) {
     @apply cursor-pointer;
   }
+
+  /* 选中文字时使用酒红色高亮，强化品牌感 */
+  ::selection {
+    background-color: oklch(0.42 0.13 30 / 0.85);
+    color: var(--cream);
+  }
 }
 
 @layer components {
-  /**
-   * Custom container utility that centers content and adds responsive padding.
-   *
-   * This overrides Tailwind's default container behavior to:
-   * - Auto-center content (mx-auto)
-   * - Add responsive horizontal padding
-   * - Set max-width for large screens
-   *
-   * Usage: <div className="container">...</div>
-   *
-   * For custom widths, use max-w-* utilities directly:
-   * <div className="max-w-6xl mx-auto px-4">...</div>
-   */
   .container {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
-    padding-left: 1rem; /* 16px - mobile padding */
+    padding-left: 1rem;
     padding-right: 1rem;
   }
 
@@ -162,16 +213,95 @@
 
   @media (min-width: 640px) {
     .container {
-      padding-left: 1.5rem; /* 24px - tablet padding */
+      padding-left: 1.5rem;
       padding-right: 1.5rem;
     }
   }
 
   @media (min-width: 1024px) {
     .container {
-      padding-left: 2rem; /* 32px - desktop padding */
+      padding-left: 2rem;
       padding-right: 2rem;
-      max-width: 1280px; /* Standard content width */
+      max-width: 1280px;
     }
+  }
+
+  /* === 杂志风专属工具类 === */
+
+  /* 全屏垂直 snap 容器 */
+  .feed-scroller {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .feed-scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .feed-page {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* 装饰大引号 */
+  .decorative-quote {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    color: var(--wine);
+    line-height: 0.5;
+    letter-spacing: -0.04em;
+    user-select: none;
+  }
+
+  /* 卡片正文 */
+  .editorial-body {
+    font-family: var(--font-sc);
+    font-weight: 400;
+    line-height: 1.65;
+    letter-spacing: 0.005em;
+  }
+
+  /* 元数据小字 */
+  .editorial-meta {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+  }
+
+  /* 作者签名 */
+  .editorial-byline {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* 纸张颗粒（覆盖在卡片上） */
+  .paper-grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(oklch(0.7 0.03 70 / 0.08) 1px, transparent 1px),
+      radial-gradient(oklch(0.7 0.03 70 / 0.06) 1px, transparent 1px);
+    background-size: 3px 3px, 7px 7px;
+    background-position: 0 0, 1px 2px;
+    mix-blend-mode: multiply;
+    opacity: 0.6;
+  }
+
+  /* 高亮短语下划波浪线 */
+  .highlight-mark {
+    background-image: linear-gradient(transparent 60%, oklch(0.42 0.13 30 / 0.18) 60%);
+    padding: 0 0.1em;
   }
 }
