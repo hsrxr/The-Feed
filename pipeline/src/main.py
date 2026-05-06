@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,6 +20,17 @@ import yaml
 # 同目录导入
 SRC_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC_DIR))
+
+# 自动加载项目根目录的 .env 文件
+_env_path = SRC_DIR.parent.parent / ".env"
+if _env_path.exists():
+    for _line in _env_path.read_text(encoding="utf-8").splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith("#") and "=" in _line:
+            _key, _val = _line.split("=", 1)
+            _key, _val = _key.strip(), _val.strip().strip("\"'")
+            if _key and not os.getenv(_key):
+                os.environ[_key] = _val
 
 from fetcher import fetch_all  # noqa: E402
 from llm_processor import process_articles  # noqa: E402
@@ -86,6 +98,21 @@ def write_output(cards: list[dict], stats: dict) -> None:
     logger.info(f"[output] 写入 {len(cards)} 张卡片 -> {OUTPUT_PATH}")
 
 
+def _filter_known_articles(articles: list, existing_urls: set[str],
+                           sources: list[dict]) -> list:
+    """对 fetch_mode=full 的源，跳过 URL 已经存在卡片的文章（避免重复调用 LLM）。"""
+    full_source_ids = {s["id"] for s in sources if s.get("fetch_mode") == "full"}
+    filtered, skipped = [], 0
+    for a in articles:
+        if a.source_id in full_source_ids and a.url in existing_urls:
+            skipped += 1
+            continue
+        filtered.append(a)
+    if skipped:
+        logger.info(f"[dedup] 跳过 {skipped} 篇已处理的文章（fetch_mode=full）")
+    return filtered
+
+
 def main() -> None:
     config = load_config()
     sources = config.get("sources", [])
@@ -100,7 +127,12 @@ def main() -> None:
     )
     logger.info(f"窗口内总计 {len(articles)} 篇文章")
 
-    # 2. LLM 卡片化
+    # 2. 用已有卡片去重（fetch_mode=full 的源跳过已处理的文章）
+    existing = load_existing_cards()
+    existing_urls = {c.get("source_url", "") for c in existing if c.get("source_url")}
+    articles = _filter_known_articles(articles, existing_urls, sources)
+
+    # 3. LLM 卡片化
     new_cards = process_articles(
         articles,
         max_cards=settings.get("max_cards_per_run", 50),
@@ -109,13 +141,12 @@ def main() -> None:
     )
     logger.info(f"新生成 {len(new_cards)} 张卡片")
 
-    # 3. 合并历史
-    existing = load_existing_cards()
+    # 4. 合并历史
     merged = merge_and_dedupe(existing, [c.to_dict() for c in new_cards])
 
     stats = {
         "sources_count": len(sources),
-        "articles_in_window": len(articles),
+        "articles_fetched": len(articles),
         "new_cards": len(new_cards),
         "total_cards": len(merged),
     }

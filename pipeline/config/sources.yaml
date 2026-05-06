@@ -4,12 +4,14 @@
 sources:
   # ===== 个人博客 =====
   - id: sam_altman
-    name: Sam Altman
+    name: Sam Altman's Blog
     type: rss
     url: https://blog.samaltman.com/posts.atom
     category: blog
     priority: high
-    extract_mode: insights  # insights = 提取金句洞察, summary = 摘要
+    extract_mode: insights
+    fetch_mode: full         # 全量抓取所有文章，后续按 URL 去重增量
+    max_items: 100
 
   - id: sinyalee
     name: Sinyalee
@@ -18,6 +20,8 @@ sources:
     category: blog
     priority: medium
     extract_mode: insights
+    fetch_mode: full
+    max_items: 100
 
   # ===== 学术论文 =====
   - id: arxiv_ai
@@ -84,9 +88,9 @@ sources:
 
 # 全局设置
 settings:
-  fetch_window_hours: 48      # 只处理最近 48 小时内的内容
+  fetch_window_hours: 48      # 默认窗口（新闻/科技类使用）
   max_cards_per_run: 50       # 每次运行最多生成的卡片数
   min_card_length: 30         # 卡片正文最少字数
-  max_card_length: 400        # 卡片正文最多字数
+  max_card_length: 600        # 卡片正文最多字数
   output_path: data/feed_items.json
   archive_dir: data/archive

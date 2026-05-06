@@ -72,10 +72,13 @@ def _parse_date(entry: dict[str, Any]) -> datetime:
 
 
 def fetch_one(source: dict[str, Any], window_hours: int) -> list[RawArticle]:
-    """抓取单个 RSS 源。"""
+    """抓取单个 RSS 源。支持源级别 fetch_window_hours 覆盖全局设置。"""
     sid = source["id"]
     url = source["url"]
-    logger.info(f"[fetch] {sid} <- {url}")
+    # 每个源可以独立设置时间窗口，未设置时使用全局默认值
+    window_hours = source.get("fetch_window_hours", window_hours)
+    fetch_mode = source.get("fetch_mode", "window")  # window | full
+    logger.info(f"[fetch] {sid} <- {url} (mode={fetch_mode}, window={window_hours}h if applicable)")
 
     try:
         # feedparser 自带 SSL 与 redirect 处理，足够稳健
@@ -90,7 +93,8 @@ def fetch_one(source: dict[str, Any], window_hours: int) -> list[RawArticle]:
         logger.warning(f"[fetch] {sid} feed 解析异常：{feed.get('bozo_exception')}")
         return []
 
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=window_hours)
+    # full 模式不按时间窗口过滤（抓取 RSS 源中所有条目）
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=window_hours) if fetch_mode != "full" else datetime.min.replace(tzinfo=timezone.utc)
     max_items = source.get("max_items", 20)
     articles: list[RawArticle] = []
 

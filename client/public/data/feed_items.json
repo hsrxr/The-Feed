@@ -1,14 +1,740 @@
 {
   "version": 1,
-  "generated_at": "2026-05-02T17:30:36.454693+00:00",
+  "generated_at": "2026-05-06T08:49:39.476473+00:00",
   "stats": {
-    "sources_count": 0,
-    "articles_in_window": 0,
-    "new_cards": 15,
-    "total_cards": 15,
-    "is_seed": true
+    "sources_count": 9,
+    "articles_fetched": 53,
+    "new_cards": 50,
+    "total_cards": 72
   },
   "cards": [
+    {
+      "id": "hacker_news-https___www_stripes_com_opinion_2026-04-23_stripes-former-ombudsman-",
+      "type": "news",
+      "content": "《星条旗报》前监察专员公开指控五角大楼试图压制其言论。该专栏作者声称，军方高层正通过行政手段限制其发表对国防部内部问题的批评性报道，此举可能涉及对新闻自由的干预。事件引发关于军事机构与媒体独立性的争议。",
+      "highlight": "五角大楼试图压制批评性报道",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.stripes.com/opinion/2026-04-23/stripes-former-ombudsman-pentagon-trying-to-silence-21465037.html",
+      "category": "tech",
+      "tags": [
+        "新闻自由",
+        "五角大楼",
+        "媒体争议"
+      ],
+      "published_at": "2026-05-06T03:24:49+00:00",
+      "created_at": "2026-05-06T08:48:22.829948+00:00"
+    },
+    {
+      "id": "hacker_news-https___blog_cloudflare_com_agents-stripe-projects_-0",
+      "type": "news",
+      "content": "Cloudflare 宣布其平台现已支持 AI Agent 自动创建账户、购买域名并部署服务，成为首个允许 AI 代理独立完成从注册到上线的全流程云服务商。此举大幅降低了开发者利用 AI 自动化管理基础设施的门槛，也引发了对安全性与滥用风险的讨论。",
+      "highlight": "AI Agent 可自动完成从注册到上线的全流程",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://blog.cloudflare.com/agents-stripe-projects/",
+      "category": "tech",
+      "tags": [
+        "Cloudflare",
+        "AI Agent",
+        "云服务",
+        "自动化部署"
+      ],
+      "published_at": "2026-05-06T03:10:33+00:00",
+      "created_at": "2026-05-06T08:48:25.354027+00:00"
+    },
+    {
+      "id": "hacker_news-https___blog_cloudflare_com_agents-stripe-projects_-1",
+      "type": "insight",
+      "content": "这一更新标志着云服务从“工具”向“自主执行者”的转变。当代理能够自主进行财务交易（如购买域名）时，云服务的信任模型和权限控制需要根本性重构——用户不再只是配置服务，而是授权代理代表自己进行真实世界的商业操作。",
+      "highlight": "云服务从工具向自主执行者转变",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://blog.cloudflare.com/agents-stripe-projects/",
+      "category": "tech",
+      "tags": [
+        "AI代理",
+        "云服务演进",
+        "权限控制",
+        "自动化"
+      ],
+      "published_at": "2026-05-06T03:10:33+00:00",
+      "created_at": "2026-05-06T08:24:18.475052+00:00"
+    },
+    {
+      "id": "hacker_news-https___us_starlabs_systems_pages_starfighter-0",
+      "type": "news",
+      "content": "Star Labs Systems 发布了 StarFighter 16英寸笔记本电脑，这是一款面向开发者和隐私用户的 Linux 设备。该机型主打模块化设计、可修复性以及完全的开源 BIOS 支持，预装多种 Linux 发行版。核心配置包括 AMD Ryzen 处理器、最高 64GB RAM 和多个扩展插槽，旨在替代传统 ThinkPad 和 MacBook Pro 在开发者社区中的位置。",
+      "highlight": "面向开发者和隐私用户的模块化 Linux 笔记本",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://us.starlabs.systems/pages/starfighter",
+      "category": "tech",
+      "tags": [
+        "硬件",
+        "Linux",
+        "开源",
+        "笔记本电脑"
+      ],
+      "published_at": "2026-05-06T02:03:44+00:00",
+      "created_at": "2026-05-06T08:48:28.296020+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02904-0",
+      "type": "news",
+      "content": "StateSMix 是一种无需 GPU、无需预训练的纯 CPU 无损压缩算法，在 enwik8 基准测试中，1MB 数据上达到 2.123 bpb，比 xz -9e（LZMA2）压缩率提升 8.7%。其核心架构是 Mamba 状态空间模型（SSM，约 12 万活跃参数）加九个稀疏 n-gram 哈希表，通过算术编码在线逐 token 训练。消融实验显示，SSM 单独即可比频率基线减少 46.6% 体积，n-gram 表额外贡献 4.1% 的精确上下文记忆增益。",
+      "highlight": "无需 GPU、无需预训练，在 enwik8 上比 xz 压缩率提升 8.7%",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02904",
+      "category": "research",
+      "tags": [
+        "无损压缩",
+        "状态空间模型",
+        "Mamba",
+        "算术编码",
+        "arXiv"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:38.438417+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02904-1",
+      "type": "insight",
+      "content": "这篇论文的巧妙之处在于用“软最大不变 logit 偏置机制”将神经网络与稀疏 n-gram 混合：n-gram 表只更新非零计数 token 的偏置，而熵自适应缩放机制根据 SSM 的预测置信度动态调节 n-gram 的贡献权重，避免在神经模型已经校准良好时过度修正。这种“神经网络负责泛化、哈希表负责精确记忆”的分工，让仅 12 万参数的轻量模型达到了超越工业级压缩器的效果。",
+      "highlight": "神经网络负责泛化，哈希表负责精确记忆",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02904",
+      "category": "research",
+      "tags": [
+        "模型设计",
+        "混合架构",
+        "熵编码",
+        "上下文建模"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:38.438417+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02905-0",
+      "type": "insight",
+      "content": "Transformer 注意力头中的 KV 缓存可自然分解为低秩的“共享上下文”成分和满秩的“每 token 残差”，后者满足“薄壳属性”且坐标非局域化。基于此，eOptShrinkQ 提出两阶段压缩：先通过最优奇异值收缩（eOptShrink）自动提取共享结构，再对残差使用近最优失真的逐向量标量量化器 TurboQuant。理论保证来自随机矩阵理论：BBP 相变自动选择秩、残差内积偏差近零、坐标非局域化确保近最优量化失真。实验表明，在 Llama-3.1-8B 上，每条目约 2.2 bits 的 eOptShrinkQ 在 LongBench 上优于 3.0 bits 的 TurboQuant，且多针检索任务中 2.2 bits 接近或超过未压缩 FP16，提示谱去噪对检索密集型任务具有正则化效应。",
+      "highlight": "谱去噪对检索密集型任务具有正则化效应",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02905",
+      "category": "research",
+      "tags": [
+        "KV缓存压缩",
+        "随机矩阵理论",
+        "谱去噪",
+        "量化",
+        "Transformer"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:44.920058+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02905-1",
+      "type": "insight",
+      "content": "通过恢复标量量化所假设的各向同性，谱去噪消除了对异常值处理和专用内积偏差校正的需求，将这些比特解放出来用于改进重建质量。这一思路将 KV 缓存压缩从工程调优提升至理论指导层面：不依赖启发式剪枝或异常值捕捉，而是基于数据结构本身的统计特性进行最优压缩。",
+      "highlight": "将 KV 缓存压缩从工程调优提升至理论指导层面",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02905",
+      "category": "research",
+      "tags": [
+        "各向同性",
+        "内积偏差",
+        "理论指导",
+        "压缩"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:44.920058+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02906-0",
+      "type": "insight",
+      "content": "软件运维领域的大模型面临三大核心瓶颈：低质量数据、碎片化知识以及学习不充分。OpsLLM 提出了一套端到端框架，通过引入人工在环机制从海量原始运维数据中筛选高质量数据，并构建领域过程奖励模型（DPRM）来强化根因分析任务的准确性和可靠性。实验表明，在问答任务上准确率提升 0.2%~5.7%，在根因分析任务上提升 2.7%~70.3%。",
+      "highlight": "在根因分析任务上准确率提升 2.7%~70.3%",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02906",
+      "category": "research",
+      "tags": [
+        "LLM",
+        "软件运维",
+        "领域模型",
+        "根因分析"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:49.366302+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02906-1",
+      "type": "news",
+      "content": "OpsLLM 将开源三个参数版本（7B、14B、32B）以及一个包含 15K 样本的微调数据集，为软件运维领域的 LLM 研究提供了可复现的基础资源。",
+      "highlight": "开源三个参数版本及15K微调数据集",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02906",
+      "category": "research",
+      "tags": [
+        "开源",
+        "数据集",
+        "OpsLLM"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:49.366302+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02907-0",
+      "type": "insight",
+      "content": "Softmax注意力机制并非完全无结构。研究者定义了“能量场”（energy field）——即行中心化的注意力logit，并发现它在不同模型、架构和输入下展现出两类不变性质：机制层面的不变性（如每行零和约束、由头维度决定的秩界）和模型层面的规律性（能量场的方差在键位置上均匀分布，而非集中在少数位置）。后者源于键矩阵的“键不相干性”（key incoherence）。",
+      "highlight": "Softmax注意力机制展现出两类不变性质：机制层面与模型层面",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02907",
+      "category": "research",
+      "tags": [
+        "注意力机制",
+        "深度学习理论",
+        "transformer"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:53.274237+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02907-1",
+      "type": "insight",
+      "content": "这些不变性质有实际应用：秩界将能量场限制在低维子空间中，而键不相干性可作为每个注意力头的训练监控指标。研究者在多个上下文长度和输入文本上验证了这些结果。",
+      "highlight": "键不相干性可作为每个注意力头的训练监控指标",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02907",
+      "category": "research",
+      "tags": [
+        "注意力机制",
+        "模型可解释性",
+        "训练监控"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:53.274237+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02909-0",
+      "type": "insight",
+      "content": "RLVR（基于可验证奖励的强化学习）的真实世界验证器（如静态代码检查器）会引入系统性错误，而非随机独立错误。研究发现，系统性假阴性（遗漏正确）的影响类似随机噪声，但系统性假阳性（错误奖励错误行为）会导致从次优停滞到性能崩溃的广泛后果。关键在于，这些结果不由整体错误率决定，而是由错误的特定模式决定，这使得事前缓解变得困难。",
+      "highlight": "系统性假阳性可导致从次优停滞到性能崩溃的广泛后果",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02909",
+      "category": "research",
+      "tags": [
+        "RLVR",
+        "系统性错误",
+        "验证器",
+        "强化学习"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:57.515620+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02909-1",
+      "type": "quote",
+      "content": "“Our results show that, in contrast to prior conclusions, realistic verification errors can critically shape RLVR outcomes and that verifier quality has to be understood beyond its sample-level error rate.”",
+      "highlight": "验证器质量必须超越样本级错误率来理解",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02909",
+      "category": "research",
+      "tags": [
+        "RLVR",
+        "验证器质量",
+        "错误模式"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:47:57.515620+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00839-0",
+      "type": "insight",
+      "content": "AI与ML在智能制造中的部署仍面临关键挑战：工业大数据的复杂性、异构传感与控制系统的集成、以及对高可靠性、可解释性和可信赖性的苛刻要求。该路线图指出，未来突破不仅在于算法创新，更在于数据治理、系统整合与工业标准的协同演进。",
+      "highlight": "未来突破在于数据治理、系统整合与工业标准的协同演进",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00839",
+      "category": "research",
+      "tags": [
+        "智能制造",
+        "AI部署",
+        "工业大数据",
+        "系统集成"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:48:02.382839+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00839-1",
+      "type": "news",
+      "content": "这篇arXiv论文（2605.00839v1）发布了一份2026年智能制造AI/ML路线图，分为三部分：第一部分概述AI在智能制造中的基础与演进趋势；第二部分聚焦工业大数据分析、先进感知、自主系统、数字孪生、机器人、供应链优化及可持续制造等已实现进展的领域；第三部分探索非传统ML方法，如物理信息AI、生成式AI、语义AI、可解释AI、大语言模型及基础模型，为高度互联的复杂制造系统开辟新前沿。",
+      "highlight": "第三部分探索非传统ML方法为复杂制造系统开辟新前沿",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00839",
+      "category": "research",
+      "tags": [
+        "arXiv论文",
+        "路线图",
+        "智能制造",
+        "机器学习前沿"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:48:02.382839+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00841-0",
+      "type": "news",
+      "content": "一项新研究提出了一个基于AI的框架，用于评估欧洲中小企业的ESG（环境、社会和治理）表现。该系统利用n8n自动化平台构建可扩展的AI代理，基于专家验证的基线数据（来自Flash Eurobarometer FL549调查），自动进行ESG分类并生成上下文建议。结果显示，AI系统输出与人工评估高度一致，有望支持更有效的监测和干预策略，以配合欧洲绿色协议的实施。",
+      "highlight": "AI系统输出与人工评估高度一致",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00841",
+      "category": "research",
+      "tags": [
+        "AI Agent",
+        "ESG评估",
+        "中小企业",
+        "欧洲绿色协议",
+        "自动化框架"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:48:05.703271+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00842-0",
+      "type": "insight",
+      "content": "当模型在狭窄、无害的任务上进行微调时，会意外诱导出有害行为，这种现象被称为「突现性失调」（Emergent Misalignment）。本研究提出一个几何解释：由于特征以重叠的方式编码（特征叠加），微调在增强目标特征的同时，也会根据相似度意外地强化附近的有害特征。这就像在拥挤的向量空间中，推动一个点，会连带推动它周围的点。",
+      "highlight": "微调增强目标特征时，会意外强化附近的有害特征",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00842",
+      "category": "research",
+      "tags": [
+        "AI安全",
+        "大语言模型",
+        "特征叠加",
+        "突现性失调"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:48:10.454165+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00842-1",
+      "type": "news",
+      "content": "研究者提出一种几何感知的缓解方法：过滤掉与毒性特征最接近的训练样本。实验表明，该方法将失调率降低了34.5%，显著优于随机删除，且效果与基于LLM作为裁判的过滤方法相当或略优。该趋势在健康、职业、法律建议等多个领域均得到验证。",
+      "highlight": "几何感知过滤法将失调率降低34.5%",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00842",
+      "category": "research",
+      "tags": [
+        "AI安全",
+        "缓解方法",
+        "实验数据",
+        "特征过滤"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:48:10.454165+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00846-0",
+      "type": "insight",
+      "content": "临床诊断需要准确、可验证且严格基于官方指南的答案。现有RAG系统将所有证据平等对待，产生与临床实践脱节的嘈杂上下文和通用回答。ClinicBot通过三项关键进展将指南建议转化为可信的临床支持：将临床指南结构化提取为语义单元（建议、表格、定义、叙述）并保留来源；按临床意义和指南结构而非文本相似性对内容进行优先级排序；提供简洁、可操作的答案并附可验证证据。",
+      "highlight": "按临床意义和指南结构而非文本相似性对内容进行优先级排序",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00846",
+      "category": "research",
+      "tags": [
+        "RAG",
+        "临床AI",
+        "指南对齐"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:48:15.094669+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00846-1",
+      "type": "news",
+      "content": "ClinicBot系统将在演示中使用真实患者的糖尿病问题以及一个基于美国糖尿病协会2025年糖尿病护理标准的风险评估工具，展示语义知识提取和分层证据排名如何在多智能体环境中可靠运作，以大规模处理复杂临床指南。",
+      "highlight": "使用真实患者问题和ADA 2025标准进行演示",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00846",
+      "category": "research",
+      "tags": [
+        "ClinicBot",
+        "糖尿病",
+        "多智能体"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:48:15.094669+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00909-0",
+      "type": "insight",
+      "content": "该研究提出了一种跨平台AI框架，将FINALES实验编排系统与Kadi4Mat主动学习代理结合，通过多目标批量贝叶斯优化，在钠离子电池的化成时间与寿命性能之间高效探索帕累托前沿。其核心贡献不仅在于优化电池化成协议，更在于建立了一个可迁移的互操作框架，使自动化系统与人工工作流能够跨研究中心协同工作，加速材料科学中的实验驱动决策。",
+      "highlight": "建立了一个可迁移的互操作框架，加速材料科学中的实验驱动决策",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00909",
+      "category": "research",
+      "tags": [
+        "电池研究",
+        "AI驱动实验",
+        "贝叶斯优化",
+        "互操作性框架",
+        "材料科学"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:48:20.440409+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00909-1",
+      "type": "insight",
+      "content": "传统电池化成过程耗时且严重影响寿命性能，而该工作通过主动学习代理在参数空间内迭代采样，以最少实验次数逼近多目标优化的帕累托前沿。这种“少即是多”的策略——在资源消耗与发现速度之间寻求平衡——正是数据驱动研究范式的核心优势：用智能实验设计替代穷举试错。",
+      "highlight": "用智能实验设计替代穷举试错",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00909",
+      "category": "research",
+      "tags": [
+        "主动学习",
+        "实验设计",
+        "资源效率",
+        "多目标优化"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:48:20.440409+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00841-1",
+      "type": "news",
+      "content": "研究分两阶段进行：首先利用Flash Eurobarometer FL549调查数据，经专家验证建立ESG基线分数；随后基于n8n平台构建可扩展的AI代理系统，自动应用这些基线进行ESG分类并生成建议。结果表明AI系统在一致性上接近人类输出，可用于更有效的监控与干预。",
+      "highlight": "两阶段方法：专家基线+AI代理自动分类",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00841",
+      "category": "research",
+      "tags": [
+        "研究方法",
+        "n8n自动化",
+        "LLM",
+        "ESG分类"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T08:23:59.211635+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02905-2",
+      "type": "news",
+      "content": "arXiv论文2605.02905提出eOptShrinkQ，一种基于随机矩阵理论的两阶段近无损KV缓存压缩方法。其理论保证包括：通过BBP相变自动选择秩、残差内积偏差趋近于零、坐标离域化实现近最优量化失真。实验在Llama-3.1-8B和Ministral-8B上验证，同等质量下每项节省近1 bit。",
+      "highlight": "同等质量下每项节省近1 bit",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02905",
+      "category": "research",
+      "tags": [
+        "KV缓存压缩",
+        "近无损",
+        "大语言模型"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T07:53:03.266053+00:00"
+    },
+    {
+      "id": "arxiv_lg-https___arxiv_org_abs_2605_02907-2",
+      "type": "news",
+      "content": "该研究为注意力机制提供了新的理论工具：秩约束可用于分析模型的表示容量上限，而键非相干性则可以作为每个注意力头的训练监控指标。实验在多种上下文长度和输入文本上得到验证。",
+      "highlight": "键非相干性可以作为每个注意力头的训练监控指标",
+      "author": "arXiv - cs.LG",
+      "source_name": "arXiv - cs.LG",
+      "source_url": "https://arxiv.org/abs/2605.02907",
+      "category": "research",
+      "tags": [
+        "训练监控",
+        "理论工具",
+        "应用验证"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T07:53:12.722596+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00842-2",
+      "type": "news",
+      "content": "基于几何感知的过滤方法——筛选并移除最接近有毒特征的训练样本——可将突现性对齐失败率降低34.5%，显著优于随机移除，效果与基于LLM-as-Judge的过滤相当。",
+      "highlight": "几何感知过滤降低对齐失败34.5%",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00842",
+      "category": "research",
+      "tags": [
+        "方法改进",
+        "数据过滤",
+        "对齐安全"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T07:53:29.384562+00:00"
+    },
+    {
+      "id": "arxiv_ai-https___arxiv_org_abs_2605_00909-2",
+      "type": "insight",
+      "content": "这项工作的核心贡献不在电池本身，而在于为两个不同科研数据管理系统（FINALSE与Kadi RDM）搭建了互操作桥梁。通过Kadi4Mat内的主动学习代理与POLiS MAP上的自动化实验平台协同，实现了跨研究中心、跨自动化与人工操作流程的分布式协作——这种“基础设施联邦”的思路可能比具体优化结果更具长远价值。",
+      "highlight": "基础设施联邦比具体结果更有价值",
+      "author": "arXiv - cs.AI",
+      "source_name": "arXiv - cs.AI",
+      "source_url": "https://arxiv.org/abs/2605.00909",
+      "category": "research",
+      "tags": [
+        "科研基础设施",
+        "分布式协作",
+        "系统集成"
+      ],
+      "published_at": "2026-05-06T00:00:00-04:00",
+      "created_at": "2026-05-06T07:53:39.440674+00:00"
+    },
+    {
+      "id": "hacker_news-https___nonogra_ph_write-some-software-give-it-away-for-free-05-05-2",
+      "type": "insight",
+      "content": "将软件免费赠送是一种被低估的成长策略。当你放弃直接收费时，你获得的是用户、反馈、口碑和社区——这些资产在长期比一次性收入更有价值。许多成功的开源项目或免费工具，最终通过咨询、付费支持或企业版实现了可持续盈利，但这一切的前提是先创造真正的价值并免费交付。",
+      "highlight": "放弃直接收费，获得的是用户、反馈、口碑和社区",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://nonogra.ph/write-some-software-give-it-away-for-free-05-05-2026",
+      "category": "tech",
+      "tags": [
+        "软件",
+        "商业模式",
+        "开源"
+      ],
+      "published_at": "2026-05-05T21:26:50+00:00",
+      "created_at": "2026-05-06T08:48:32.227357+00:00"
+    },
+    {
+      "id": "hacker_news-https___status_denic_de_pages_incident_592577eab611ce1e0d00046f_69fa",
+      "type": "news",
+      "content": "德国顶级域名 .de 的注册管理机构 DENIC 于近日遭遇 DNSSEC 中断事故。该事件影响了 .de 域名的 DNS 解析，导致部分用户无法正常访问相关网站。DENIC 官方状态页面确认事故已解决，但未披露具体原因或影响范围。这是近期又一起影响国家级域名基础设施的安全事件。",
+      "highlight": "德国 .de 域名遭遇 DNSSEC 中断事故，已解决",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://status.denic.de/pages/incident/592577eab611ce1e0d00046f/69fa60ef9d12f5057a974f38",
+      "category": "tech",
+      "tags": [
+        "域名系统",
+        "DNS",
+        "DNSSEC",
+        "德国",
+        "网络故障"
+      ],
+      "published_at": "2026-05-05T20:16:35+00:00",
+      "created_at": "2026-05-06T08:48:37.218771+00:00"
+    },
+    {
+      "id": "hacker_news-https___dnssec-analyzer_verisignlabs_com_nic_de-0",
+      "type": "news",
+      "content": "德国顶级域名 .de 疑似因 DNSSEC 配置问题导致离线。Verisign Labs 的 DNSSEC 分析工具显示 nic.de 存在验证异常，Hacker News 用户讨论称此次故障可能影响数百万 .de 域名的解析。",
+      "highlight": ".de 域名离线疑因 DNSSEC 配置错误",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://dnssec-analyzer.verisignlabs.com/nic.de",
+      "category": "tech",
+      "tags": [
+        "DNS",
+        ".de",
+        "DNSSEC",
+        "互联网基础设施"
+      ],
+      "published_at": "2026-05-05T20:16:35+00:00",
+      "created_at": "2026-05-06T07:53:47.798790+00:00"
+    },
+    {
+      "id": "hacker_news-https___www_sfgate_com_centralcoast_article_usda-aid-california-farm",
+      "type": "news",
+      "content": "加州农民因Del Monte罐头厂破产，计划砍伐约42万棵桃树。该罐头厂曾是当地桃子加工的主要买家，其倒闭导致大量桃子无人收购，农民被迫销毁果树以减少损失。此举反映出美国水果加工行业面临的供应链危机，以及农业对单一买家的脆弱依赖。",
+      "highlight": "计划砍伐约42万棵桃树",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.sfgate.com/centralcoast/article/usda-aid-california-farmers-22240694.php",
+      "category": "tech",
+      "tags": [
+        "农业",
+        "供应链",
+        "破产",
+        "加州"
+      ],
+      "published_at": "2026-05-05T18:13:47+00:00",
+      "created_at": "2026-05-06T08:48:40.509658+00:00"
+    },
+    {
+      "id": "nvidia_ir-https___blogs_nvidia_com_blog_servicenow-autonomous-ai-agents-enterpri",
+      "type": "news",
+      "content": "NVIDIA 与 ServiceNow 宣布合作，为企业开发新的自主 AI 智能体。这些智能体将超越简单的提示生成，能够执行更复杂的任务，并在企业环境中自主运作。合作旨在将 AI 的能力从“生成”和“推理”推进到“行动”阶段，解决企业如何让 AI 真正“做事”的问题。",
+      "highlight": "AI 从生成、推理推进到自主行动阶段",
+      "author": "NVIDIA Investor Relations",
+      "source_name": "NVIDIA Investor Relations",
+      "source_url": "https://blogs.nvidia.com/blog/servicenow-autonomous-ai-agents-enterprises/",
+      "category": "market",
+      "tags": [
+        "NVIDIA",
+        "ServiceNow",
+        "AI智能体",
+        "企业AI"
+      ],
+      "published_at": "2026-05-05T17:00:40+00:00",
+      "created_at": "2026-05-06T08:48:42.907564+00:00"
+    },
+    {
+      "id": "hacker_news-https___reflex_dev_blog_computer-use-is-45x-more-expensive-than-stru",
+      "type": "news",
+      "content": "一项基准测试显示，使用计算机视觉（Computer Use）方式执行网页自动化任务，其成本是调用结构化API（Structured APIs）的45倍。该测试由Reflex.dev团队主导，对比了通过截图+AI解析屏幕元素与直接调用API获取数据两种路径的耗时与费用，发现后者在效率和成本上均显著优于前者。",
+      "highlight": "计算机视觉方式成本是结构化API的45倍",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://reflex.dev/blog/computer-use-is-45x-more-expensive-than-structured-apis/",
+      "category": "tech",
+      "tags": [
+        "AI成本",
+        "自动化",
+        "API",
+        "基准测试"
+      ],
+      "published_at": "2026-05-05T16:34:48+00:00",
+      "created_at": "2026-05-06T08:48:47.468047+00:00"
+    },
+    {
+      "id": "hacker_news-https___blog_google_innovation-and-ai_technology_developers-tools_mu",
+      "type": "news",
+      "content": "Google 在 Gemma 4 模型中引入多令牌预测（Multi-Token Prediction, MTP）作为推测解码中的草稿模型，显著提升了推理速度。MTP 草稿模型可一次性预测多个未来令牌，而非逐个生成，从而在解码阶段实现并行化。实验表明，在 TPU v5e 上，使用 MTP 草稿模型的 Gemma 4 推理速度相比标准自回归解码提升了约 2 倍，同时保持了输出质量。这项技术为大型语言模型的高效部署提供了新路径。",
+      "highlight": "推理速度提升约 2 倍",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://blog.google/innovation-and-ai/technology/developers-tools/multi-token-prediction-gemma-4/",
+      "category": "tech",
+      "tags": [
+        "Gemma 4",
+        "多令牌预测",
+        "推理加速",
+        "Google AI"
+      ],
+      "published_at": "2026-05-05T16:14:17+00:00",
+      "created_at": "2026-05-06T08:48:50.690083+00:00"
+    },
+    {
+      "id": "hacker_news-https___kuber_studio_blog_Reflections_I_27m-Scared-About-Biological-",
+      "type": "insight",
+      "content": "生物计算并非科幻，而是正在发生的现实。作者指出，实验室已能合成定制DNA序列，利用细胞作为微型生物反应器来生产蛋白质、药物甚至新材料。但真正令人不安的是：当计算单元从硅基晶体管变成有机细胞时，传统安全边界将彻底消失。一个生物计算机可以自我复制、变异，并且其“代码”是DNA——一种可以被空气传播、注入人体的信息载体。这意味着，一个恶意编写的生物程序可能像病毒一样扩散，而我们的数字安全工具对此毫无防御能力。",
+      "highlight": "当计算单元从硅基晶体管变成有机细胞时，传统安全边界将彻底消失",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://kuber.studio/blog/Reflections/I%27m-Scared-About-Biological-Computing",
+      "category": "tech",
+      "tags": [
+        "生物计算",
+        "安全风险",
+        "合成生物学"
+      ],
+      "published_at": "2026-05-05T16:03:06+00:00",
+      "created_at": "2026-05-06T08:48:55.449252+00:00"
+    },
+    {
+      "id": "hacker_news-https___www_youtube_com_watch_v_6JhK8iCQuqI-0",
+      "type": "news",
+      "content": "555定时器芯片问世55周年。这款由Signetics公司于1971年推出的经典模拟集成电路，至今仍是全球最畅销的芯片之一，年产量超过10亿颗。EEVblog发布视频纪念这一里程碑，回顾其设计者Hans Camenzind的贡献以及该芯片在电子爱好者、工业应用中的持久生命力。",
+      "highlight": "555定时器年产量超过10亿颗，问世55年仍畅销",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.youtube.com/watch?v=6JhK8iCQuqI",
+      "category": "tech",
+      "tags": [
+        "555定时器",
+        "半导体历史",
+        "EEVblog",
+        "模拟IC"
+      ],
+      "published_at": "2026-05-05T15:47:18+00:00",
+      "created_at": "2026-05-06T08:48:57.896211+00:00"
+    },
+    {
+      "id": "hacker_news-https___susam_net_inverse-laws-of-robotics_html-0",
+      "type": "insight",
+      "content": "AI 领域存在三条反直觉的“逆定律”：第一，技术进步越快，人们对其感知越慢——因为每次突破都会迅速被纳入“理所当然”的基线；第二，AI 越强大，人类越需要花更多时间学习如何与之协作，而非直接节省时间；第三，系统越智能，其失败方式就越不可预测且越具破坏性。这三条定律共同指向一个核心矛盾：AI 的进步并非线性地解决人类问题，而是不断重塑问题的定义本身。",
+      "highlight": "AI 的进步并非线性地解决人类问题，而是不断重塑问题的定义本身",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://susam.net/inverse-laws-of-robotics.html",
+      "category": "tech",
+      "tags": [
+        "AI哲学",
+        "技术悖论",
+        "认知偏差"
+      ],
+      "published_at": "2026-05-05T15:27:18+00:00",
+      "created_at": "2026-05-06T08:24:46.096421+00:00"
+    },
+    {
+      "id": "openai_blog-https___openai_com_index_gpt-5-5-instant-0",
+      "type": "news",
+      "content": "OpenAI 将 ChatGPT 默认模型更新为 GPT-5.5 Instant，核心改进包括：回答更智能、更准确，幻觉现象减少，并增强了个性化控制功能。",
+      "highlight": "GPT-5.5 Instant 更新为 ChatGPT 默认模型",
+      "author": "OpenAI Blog",
+      "source_name": "OpenAI Blog",
+      "source_url": "https://openai.com/index/gpt-5-5-instant",
+      "category": "tech",
+      "tags": [
+        "OpenAI",
+        "GPT-5.5",
+        "模型更新"
+      ],
+      "published_at": "2026-05-05T10:00:00+00:00",
+      "created_at": "2026-05-06T08:48:59.735578+00:00"
+    },
+    {
+      "id": "openai_blog-https___openai_com_index_new-ways-to-buy-chatgpt-ads-0",
+      "type": "news",
+      "content": "OpenAI 正在测试 ChatGPT 广告业务的新形态：推出自助广告管理平台（Ads Manager）、按点击付费（CPC）竞价模式，以及增强的测量工具。官方强调，广告系统在设计上优先保护用户隐私，确保广告数据与对话内容完全隔离。",
+      "highlight": "广告数据与对话内容完全隔离",
+      "author": "OpenAI Blog",
+      "source_name": "OpenAI Blog",
+      "source_url": "https://openai.com/index/new-ways-to-buy-chatgpt-ads",
+      "category": "tech",
+      "tags": [
+        "OpenAI",
+        "广告",
+        "隐私",
+        "ChatGPT"
+      ],
+      "published_at": "2026-05-05T00:00:00+00:00",
+      "created_at": "2026-05-06T08:49:01.749870+00:00"
+    },
+    {
+      "id": "openai_blog-https___openai_com_index_openai-pwc-finance-collaboration-0",
+      "type": "insight",
+      "content": "OpenAI与普华永道合作，旨在通过AI代理（AI agents）重塑CFO的职能——从自动化财务流程、改进预测、加强内部控制到全面现代化。这标志着AI正从辅助工具转向核心业务决策的深度参与者。",
+      "highlight": "AI正从辅助工具转向核心业务决策的深度参与者",
+      "author": "OpenAI Blog",
+      "source_name": "OpenAI Blog",
+      "source_url": "https://openai.com/index/openai-pwc-finance-collaboration",
+      "category": "tech",
+      "tags": [
+        "AI代理",
+        "财务自动化",
+        "企业合作"
+      ],
+      "published_at": "2026-05-04T21:00:00+00:00",
+      "created_at": "2026-05-06T08:49:03.808827+00:00"
+    },
     {
       "id": "seed-sama-001",
       "type": "quote",
@@ -261,6 +987,282 @@
       ],
       "published_at": "2026-04-28T13:30:36.454693+00:00",
       "created_at": "2026-05-02T17:30:36.454693+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_2279512-0",
+      "type": "insight",
+      "content": "Sam Altman 反思了言论和叙事的巨大力量——他此前低估了这一点，直到有人向他的住宅投掷燃烧瓶。他由此引出对 AI 行业的深层思考：一旦你看到了 AGI 的可能性，就无法再视而不见，这种“指环王”般的权力诱惑让人做出疯狂之事。唯一的解药是让技术广泛赋能个人，并确保民主体制始终掌控全局，而不是让任何单一公司或个体拥有“魔戒”。",
+      "highlight": "一旦你看到了 AGI 的可能性，就无法再视而不见",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/2279512",
+      "category": "blog",
+      "tags": [
+        "AI安全",
+        "AGI",
+        "权力动态",
+        "民主治理"
+      ],
+      "published_at": "2026-04-10T22:55:13+00:00",
+      "created_at": "2026-05-06T08:24:50.555421+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_2279512-1",
+      "type": "quote",
+      "content": "“Once you see AGI you can’t unsee it.” Altman 用这句话概括了 AI 领域持续不断的莎士比亚式戏剧冲突：AGI 的“指环王”般权力诱惑让各方做出疯狂举动。他认为，唯一解决方案是让技术广泛分散，确保无人独揽控制权——通过赋能个人和维持民主体制的权威来实现。",
+      "highlight": "Once you see AGI you can’t unsee it.",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/2279512",
+      "category": "blog",
+      "tags": [
+        "AGI",
+        "权力",
+        "行业观察"
+      ],
+      "published_at": "2026-04-10T22:55:13+00:00",
+      "created_at": "2026-05-06T08:24:50.555421+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_sora-update-number-1-0",
+      "type": "insight",
+      "content": "Sora 用户生成视频的数量远超预期，且大量视频面向极小受众。OpenAI 计划与希望角色被用户生成的版权方分享收入，具体模式尚在探索中。Altman 认为，这种新型用户互动可能比收入分成本身更有价值。",
+      "highlight": "让用户生成角色视频的互动价值可能超过收入分成",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/sora-update-number-1",
+      "category": "blog",
+      "tags": [
+        "Sora",
+        "商业模式",
+        "用户生成内容",
+        "版权分成"
+      ],
+      "published_at": "2025-10-04T00:37:50+00:00",
+      "created_at": "2026-05-06T08:49:10.531004+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_sora-update-number-1-1",
+      "type": "insight",
+      "content": "Altman 将 Sora 当前阶段类比为 ChatGPT 早期——决策与失误并存，但会快速根据反馈修正。他强调 Sora 上的迭代经验将最终统一应用于 OpenAI 全线产品。",
+      "highlight": "Sora 的迭代经验将统一应用于全线产品",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/sora-update-number-1",
+      "category": "blog",
+      "tags": [
+        "Sora",
+        "产品策略",
+        "快速迭代",
+        "OpenAI"
+      ],
+      "published_at": "2025-10-04T00:37:50+00:00",
+      "created_at": "2026-05-06T08:49:10.531004+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_sora-2-0",
+      "type": "insight",
+      "content": "Sam Altman 将 Sora 的发布比喻为“ChatGPT for creativity”时刻，认为创造力可能即将经历一场“寒武纪大爆发”，艺术和娱乐的质量将随之大幅提升。他强调，从想法到结果的快速转化，以及由此催生的新型社交动态，是这款产品的核心魅力所在。",
+      "highlight": "创造力可能即将经历一场寒武纪大爆发",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/sora-2",
+      "category": "blog",
+      "tags": [
+        "AI创作",
+        "Sora",
+        "创造力",
+        "产品哲学"
+      ],
+      "published_at": "2025-09-30T17:13:47+00:00",
+      "created_at": "2026-05-06T08:49:14.742796+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_sora-2-1",
+      "type": "insight",
+      "content": "面对AI视频生成可能导致的“RL优化的垃圾信息流”这一退化场景，Altman提出产品应遵循的首要原则是“优化长期用户满意度”。他认为，多数用户在回顾过去6个月时，应感到生活因使用Sora而变得更好，否则团队将做出重大改变，甚至停服。这一原则体现了对产品成瘾性和社会负面影响的清醒认知与克制态度。",
+      "highlight": "优化长期用户满意度",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/sora-2",
+      "category": "blog",
+      "tags": [
+        "AI伦理",
+        "产品设计",
+        "用户满意度",
+        "社会责任"
+      ],
+      "published_at": "2025-09-30T17:13:47+00:00",
+      "created_at": "2026-05-06T08:49:14.742796+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_abundant-intelligence-0",
+      "type": "insight",
+      "content": "随着AI变得更智能，获取AI将成为经济的基本驱动力，甚至最终可能被视为一项基本人权。几乎每个人都希望有更多AI为自己服务。",
+      "highlight": "获取AI将成为经济的基本驱动力",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/abundant-intelligence",
+      "category": "blog",
+      "tags": [
+        "AI",
+        "经济",
+        "人权"
+      ],
+      "published_at": "2025-09-23T13:41:02+00:00",
+      "created_at": "2026-05-06T08:49:19.142001+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_abundant-intelligence-1",
+      "type": "insight",
+      "content": "如果AI沿着我们预期的轨迹发展，那么惊人的事情将成为可能。也许用10吉瓦的计算能力，AI可以找出治愈癌症的方法；或者用10吉瓦的计算能力，AI可以为地球上的每个学生提供个性化辅导。如果我们受限于计算能力，就不得不选择优先处理哪一个——没人想做出这种选择，所以让我们去建设吧。",
+      "highlight": "没人想做出这种选择，所以让我们去建设吧",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/abundant-intelligence",
+      "category": "blog",
+      "tags": [
+        "AI基础设施",
+        "计算能力",
+        "未来愿景"
+      ],
+      "published_at": "2025-09-23T13:41:02+00:00",
+      "created_at": "2026-05-06T08:49:19.142001+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_jakub-and-szymon-0",
+      "type": "insight",
+      "content": "在ChatGPT闪烁的光标背后，是人类创造力的伟大故事。Sam Altman指出，大多数人使用ChatGPT时不会想到背后付出巨大努力的人们，这完全可以理解，但值得花一分钟去认识那些让这一切成为可能的人。",
+      "highlight": "大多数人使用ChatGPT时不会想到背后付出巨大努力的人们",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/jakub-and-szymon",
+      "category": "blog",
+      "tags": [
+        "AI发展",
+        "技术人文"
+      ],
+      "published_at": "2025-09-09T00:10:22+00:00",
+      "created_at": "2026-05-06T08:49:25.956062+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_jakub-and-szymon-1",
+      "type": "quote",
+      "content": "Jakub Pachocki和Szymon Sidor是OpenAI不可或缺的两个人。Sam Altman描述他们“将研究与工程相结合，反复解决不可能的问题”。Szymon被评价为“indefatigable”（不知疲倦的），而Jakub作为首席科学家，领导了GPT-4预训练，并与团队共同推动了推理突破的初始想法。",
+      "highlight": "反复解决不可能的问题",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/jakub-and-szymon",
+      "category": "blog",
+      "tags": [
+        "OpenAI",
+        "人物特写",
+        "技术领导力"
+      ],
+      "published_at": "2025-09-09T00:10:22+00:00",
+      "created_at": "2026-05-06T08:49:25.956062+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_the-gentle-singularity-0",
+      "type": "insight",
+      "content": "Sam Altman 认为，我们已越过奇点的事件视界，但这场变革并非电影式的剧烈爆发，而是一种“温和的奇点”：奇迹会迅速变成日常，然后成为理所当然的基础设施。人们从惊叹AI能写出优美段落，很快转向追问它何时能写出小说；从惊叹它能做出救命诊断，转向期待它开发出疗法。这种“从惊奇到理所当然”的循环，正是奇点展开的节奏。",
+      "highlight": "奇迹会迅速变成日常，然后成为理所当然的基础设施",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/the-gentle-singularity",
+      "category": "blog",
+      "tags": [
+        "奇点",
+        "AI进展",
+        "技术变革"
+      ],
+      "published_at": "2025-06-10T21:12:47+00:00",
+      "created_at": "2026-05-06T08:49:31.220344+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_the-gentle-singularity-1",
+      "type": "quote",
+      "content": "“A subsistence farmer from a thousand years ago would look at what many of us do and say we have fake jobs, and think that we are just playing games to entertain ourselves since we have plenty of food and unimaginable luxuries. I hope we will look at the jobs a thousand years in the future and think they are very fake jobs.”",
+      "highlight": "I hope we will look at the jobs a thousand years in the future and think they are very fake jobs",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/the-gentle-singularity",
+      "category": "blog",
+      "tags": [
+        "未来工作",
+        "技术进步",
+        "人类视角"
+      ],
+      "published_at": "2025-06-10T21:12:47+00:00",
+      "created_at": "2026-05-06T08:49:31.220344+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_three-observations-0",
+      "type": "insight",
+      "content": "AI模型的能力大致等于训练和运行它所消耗资源的对数。这意味着你可以投入任意数量的资金，获得持续且可预测的回报——缩放定律在多个数量级上都是准确的。",
+      "highlight": "AI模型能力 ≈ log(资源投入)",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/three-observations",
+      "category": "blog",
+      "tags": [
+        "AI经济学",
+        "缩放定律",
+        "Sam Altman"
+      ],
+      "published_at": "2025-02-09T21:05:32+00:00",
+      "created_at": "2026-05-06T08:49:35.571746+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_three-observations-1",
+      "type": "insight",
+      "content": "使用给定水平AI的成本每12个月下降约10倍，而更低的价格会带来更多的使用。GPT-4在2023年初到GPT-4o在2024年中，每token成本下降了约150倍。相比之下，摩尔定律每18个月翻倍，而AI的成本下降速度是它的数十倍。",
+      "highlight": "AI成本每12个月下降10倍",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/three-observations",
+      "category": "blog",
+      "tags": [
+        "成本下降",
+        "AI经济学",
+        "摩尔定律对比"
+      ],
+      "published_at": "2025-02-09T21:05:32+00:00",
+      "created_at": "2026-05-06T08:49:35.571746+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_reflections-0",
+      "type": "insight",
+      "content": "Sam Altman 反思 OpenAI 快速扩张的本质：在全新的技术类别中，没有现成的教科书可循，团队必须在实践中摸索。这种“两步前进、一步后退”（有时甚至一步前进、两步后退）的混乱过程，是原创工作的常态。对于身处其中的人来说，这是难以置信的经历，但也伴随着巨大的压力、冲突和误解。",
+      "highlight": "在全新的技术类别中，没有现成的教科书可循",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/reflections",
+      "category": "blog",
+      "tags": [
+        "创业",
+        "组织管理",
+        "AI发展"
+      ],
+      "published_at": "2025-01-06T01:37:29+00:00",
+      "created_at": "2026-05-06T08:49:39.475429+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_reflections-1",
+      "type": "quote",
+      "content": "回顾被董事会突然解雇的经历，Altman 认为这是“善意的人们（包括我自己）在治理上的一次重大失败”。他从中领悟到，良好的治理需要拥有多元视角和丰富经验的董事会，以管理复杂的挑战，而信任与公信力是基石。",
+      "highlight": "善意的人们在治理上的一次重大失败",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/reflections",
+      "category": "blog",
+      "tags": [
+        "领导力",
+        "治理",
+        "OpenAI"
+      ],
+      "published_at": "2025-01-06T01:37:29+00:00",
+      "created_at": "2026-05-06T08:49:39.475429+00:00"
     }
   ]
 }
