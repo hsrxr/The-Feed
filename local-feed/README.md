@@ -46,3 +46,14 @@ node local-feed/smoke-browser.mjs http://127.0.0.1:8765/
 ```
 
 如需指定 Chrome 程序路径，将它作为服务地址之后的第二个参数传入。
+
+## Docker 部署
+
+从仓库根目录构建，保留同目录的 `Dockerfile.dockerignore`，让构建上下文只包含服务和阅读器需要的文件。
+
+```sh
+docker build -f local-feed/Dockerfile -t the-feed-local .
+docker run --rm --name the-feed -p 127.0.0.1:8765:8765 -v the-feed-data:/data the-feed-local
+```
+
+容器内使用非特权用户，每 30 分钟同步，数据库写入 `/data/feed.sqlite3`。命名卷与宿主机开发目录中的数据库相互独立。如果本机服务已占用端口 8765，可把映射改为 `127.0.0.1:8766:8765`，然后访问 [端口 8766](http://127.0.0.1:8766/)。
