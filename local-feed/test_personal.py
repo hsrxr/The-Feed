@@ -180,6 +180,21 @@ class ReaderTest(unittest.TestCase):
         self.action("subscribe", 400, **dict(spec, url="example/repo"))
         self.action("subscribe", 400, **dict(spec, url="Example/Repo"))
 
+    def test_x_saved_without_network_and_deduplicated(self):
+        self.start()
+        self.login()
+        spec = dict(kind="x", url="@Example_User", name="Example", category="people")
+        feed = self.action("subscribe", **spec)
+        entry, = [s for s in feed["subscriptions"] if s["kind"] == "x"]
+        self.assertEqual(entry["url"], "https://x.com/example_user")
+        self.action("subscribe", 400, **dict(spec, url="https://twitter.com/example_user/"))
+        self.action("subscribe", 400, **dict(spec, url="https://x.com/other/status/123"))
+        with patch("x_posts.enabled", return_value=False), patch("x_posts.collect") as collect:
+            self.assertEqual(ingest.sync(self.path, [entry["id"]]), {})
+            collect.assert_not_called()
+        with patch("x_posts.enabled", return_value=True), patch("x_posts.collect", return_value=[]):
+            self.assertIsNone(ingest.sync(self.path, [entry["id"]])[entry["id"]]["error"])
+
     def test_reject_nonpublic_feed_addresses_before_scheduling(self):
         self.start()
         self.login()

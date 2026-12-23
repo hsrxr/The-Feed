@@ -4,6 +4,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -17,7 +18,12 @@ CATALOG = {
     "projects": ("GitHub · 新项目", "open", "https://api.github.com/search/repositories", "projects"),
     "v2ex-create": ("V2EX · 分享创造", "market", "https://www.v2ex.com/feed/create.json", "json-feed"),
     "v2ex-qna": ("V2EX · 问与答", "general", "https://www.v2ex.com/feed/qna.json", "json-feed"),
-    "ask-hn": ("Ask HN", "general", "https://hnrss.org/ask?points=5&count=10", "xml"),
+    "ask-hn": ("Ask HN", "general", "https://hn.algolia.com/api/v1/search_by_date?tags=ask_hn&numericFilters=points%3E%3D5&hitsPerPage=12", "hn"),
+    "yc-internships": ("YC · 实习岗位", "people", "https://www.ycombinator.com/internships", "internships"),
+    "hust-mse": ("华科 · 机械学院科研动态", "nearby", "https://mse.hust.edu.cn/kxyj/kydt.htm", "index"),
+    "hust-oei": ("华科 · 光电信息大讲堂", "nearby", "https://oei.hust.edu.cn/gjjl/xsjl.htm", "index"),
+    "superlinear-articles": ("超线性学院 · 公开文章", "blog", "https://knowledge.superlinear.academy/articles", "index"),
+    "ai-music": ("AI Music Events · 创作者社区", "general", "https://aimusic.events/communities", "index"),
     "show-hn": ("Show HN", "market", "https://hnrss.org/show?points=5&count=10", "xml"),
     "linux-mm": ("Linux · 内存管理", "open", "https://lore.kernel.org/linux-mm/new.atom", "xml"),
     "hf-papers": ("Hugging Face · 每日论文", "research", "https://huggingface.co/api/daily_papers", "papers"),
@@ -90,7 +96,7 @@ DEFAULTS = set("""
 gaocegege mloops conviction 1point3acres projects v2ex-create v2ex-qna ask-hn show-hn
 hf-papers arxiv-ro hust-sse hust-aia hust-phil yage no-priors metr claude-dev
 anthropic-eng cloudflare vllm-blog baseten sunday roboparty openbci owid
-sglang openpi dynamo gpu-mode
+sglang openpi dynamo gpu-mode yc-internships hust-mse
 """.split())
 
 # Positive path matches keep footers, login links, etc. out of each index.
@@ -103,6 +109,9 @@ _PATHS = {
     "flashinfer": r"/20\d\d/\d\d/\d\d/.+",
     "lizheng": r"/decks/[^/]+/?",
     "hust-sse": r"/info/1077/\d+\.htm",
+    "hust-oei": r"/info/1069/\d+\.htm",
+    "hust-mse": r"/info/1107/\d+\.htm",
+    "superlinear-articles": r"/articles/[^/]+/?",
     "hust-aia": r"/info/\d+/\d+\.htm",
     "hust-phil": r"/info/\d+/\d+\.htm",
     "roboparty": r"/zh/projects/[^/]+/?",
@@ -144,17 +153,48 @@ def _read(url):
         return body
 
 
+def _past_internship(title, now):
+    # A winter can span the new year. Use conservative cutoffs and keep mixed cohorts.
+    seasons = r"(spring|summer|fall|autumn|winter)"
+    pairs = re.findall(r"\b" + seasons + r"\s+(20\d\d)\b", title.lower())
+    pairs += [(s, y) for y, s in re.findall(r"\b(20\d\d)\s+" + seasons + r"\b", title.lower())]
+    last_month = {"spring": 6, "summer": 9, "fall": 12, "autumn": 12, "winter": 15}
+    return bool(pairs) and all(int(year) * 12 + last_month[season] < now.year * 12 + now.month
+                               for season, year in pairs)
+
+
 def _from_json(kind, data, source, category):
     from ingest import card
 
     if kind in ("json-feed", "projects"):
         data = data["items"]
+    if kind == "hn":
+        data = data["hits"]
     if not isinstance(data, list):
         raise ValueError("Expected an array of feed entries")
     for obj in data:
         if not isinstance(obj, dict):
             continue
-        if kind == "json-feed":
+        if kind == "hn":
+            post = str(obj.get("objectID", ""))
+            if post.isdigit():
+                yield card(obj.get("title"), "https://news.ycombinator.com/item?id=" + post,
+                           obj.get("story_text"), obj.get("created_at"), source, category)
+        elif kind == "internships":
+            path = obj.get("url", "")
+            if obj.get("type") != "Internship" or not re.fullmatch(r"/companies/[\w-]+/jobs/[\w-]+", path):
+                continue
+            stale = _past_internship(obj.get("title") or "", datetime.now(timezone.utc))
+            if stale and not re.search(r"\bnow\b", obj.get("title"), re.I):
+                continue
+            title = " · ".join(filter(None, [obj.get("companyName"), obj.get("title")]))
+            details = ["所列季节已过，当前招募状态未核实" if stale else "",
+                       obj.get("roleSpecificType"), obj.get("location") or "地点未知",
+                       obj.get("visa") or "工作许可要求未知", obj.get("salaryRange"),
+                       "截止时间未知，开放状态以公司页面为准。"]
+            yield card(title, "https://www.ycombinator.com" + path, " · ".join(filter(None, details)),
+                       "", source, category)
+        elif kind == "json-feed":
             url = obj.get("url", "")
             if not isinstance(url, str) or not re.fullmatch(r"https://(?:www\.)?v2ex\.com/t/\d+", url):
                 continue
@@ -294,6 +334,10 @@ def _index(key, url, body, source, category):
             continue
         if not parsed.hostname or parsed.scheme != "https":
             continue
+        if key == "ai-music":
+            if title.startswith("Visit community") and heading and parsed.hostname != host:
+                yield card(heading, link, before.removeprefix(heading).strip(), "", source, category)
+            continue
         if key == "1point3acres":
             if parsed.hostname.removeprefix("www.") != host or "隐藏置顶" in before:
                 continue
@@ -314,6 +358,8 @@ def _index(key, url, body, source, category):
                 before = year.group() + "-" + before[-5:]
         if key == "hust-aia" and not re.search("论坛|讲座|报告|学术|沙龙", title):
             continue
+        if key == "hust-mse" and re.search("会议|大会召开|战略合作|获奖|斩获|签约|颁奖", title):
+            continue
         if key == "hust-phil" and not re.search("茶座|讲座|论坛|主讲", title):
             continue
         if title in {"了解更多", "Read article", "Read more", "看网页版 →"}:
@@ -331,14 +377,14 @@ def _index(key, url, body, source, category):
         else:
             summary = title if len(title) > 100 else "来自" + source + "的公开目录，仅收录标题。"
             stamp = _stamp(parsed.path) if key in ("vllm-blog", "flashinfer", "metr") else ""
-            if key in ("gaocegege", "anthropic-eng", "anthropic-institute", "aqr"):
+            if key in ("gaocegege", "anthropic-eng", "anthropic-institute", "aqr", "superlinear-articles"):
                 stamp = stamp or _stamp(before)
             if key in ("sunday", "pi", "vllm-blog", "terminal-bench", "baseten"):
                 stamp = stamp or _stamp(title)
-            if key in ("hust-aia", "hust-sse"):
+            if key in ("hust-aia", "hust-sse", "hust-oei"):
                 date = re.search(r"(\d{1,2}) (20\d\d-\d\d)$", before)
                 stamp = _stamp(f"{date[2]}-{int(date[1]):02}") if date else _stamp(before)
-            if key == "hust-phil":
+            if key in ("hust-phil", "hust-mse"):
                 stamp = _stamp(attrs.get("_following", ""))
         if len(title) > 100:
             title = title[:99] + "…"
@@ -363,6 +409,12 @@ def _entries(key, url, kind, source, category):
         url += "?" + urlencode({"q": f"created:>{since} stars:>=20 archived:false fork:false",
                                 "sort": "stars", "order": "desc", "per_page": 12})
     data = _read(url)
+    if kind == "internships":
+        page = re.search(r'\bdata-page="([^"]+)"', data.decode("utf-8"))
+        if not page:
+            raise ValueError("YC internships listing unavailable")
+        jobs = json.loads(unescape(page[1]))["props"]["jobPostings"]
+        return _from_json(kind, jobs, source, category)
     if kind == "index":
         return _index(key, url, data, source, category)
     if kind == "podcast":
@@ -399,6 +451,8 @@ def fetch_extra(url, kind, source, category):
             if not old or (not old["published_at"] and item["published_at"]):
                 entries[item["source_url"]] = item
     items = list(entries.values())
+    if key == "superlinear-articles":
+        items.sort(key=lambda item: item["published_at"], reverse=True)
     if key == "1point3acres":
         relevant = re.compile(r"复盘|经验|经历|总结|分享|实习|startup|anthropic|openai|\bai\b", re.I)
         items.sort(key=lambda item: not relevant.search(item["highlight"]))

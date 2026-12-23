@@ -5,7 +5,7 @@ import json
 import os
 import re
 import sqlite3
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
@@ -273,6 +273,12 @@ def sync(path, keys):
 
     def fetch(key):
         try:
+            if key in custom and custom[key][3] == "x":
+                import x_posts
+                name, category, url, _ = custom[key]
+                if not x_posts.enabled():
+                    return key, None, None
+                return key, x_posts.collect(path, url.rsplit("/", 1)[1], name, category), None
             cards = pull(key, custom[key]) if key in custom else pull(key)
             if not cards:
                 raise ValueError("No valid entries received")
@@ -280,14 +286,16 @@ def sync(path, keys):
         except Exception as ex:
             message = f"{type(ex).__name__}: {str(ex)[:180]}"
             if key in custom:
-                message = f"{type(ex).__name__} · 请检查公开订阅地址"
+                message = ("X 同步失败，请检查授权和接口额度" if custom[key][3] == "x"
+                           else f"{type(ex).__name__} · 请检查公开订阅地址")
             return key, [], message
 
     out = {}
     with ThreadPoolExecutor(max_workers=min(len(keys), 6)) as pool:
-        from concurrent.futures import as_completed
         for future in as_completed([pool.submit(fetch, k) for k in keys]):
             key, cards, error = future.result()
+            if cards is None:
+                continue
             with open_db(path) as db:
                 db.execute("BEGIN IMMEDIATE")
                 if key in custom and not db.execute("SELECT 1 FROM follows WHERE id=?", (key,)).fetchone():

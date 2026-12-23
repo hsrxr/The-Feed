@@ -320,7 +320,7 @@ window.theFeedLive = function createLiveReader({
 
   function subscribeForm() {
     const kind = choose("来源类型", {
-      xml:"博客 RSS / Atom", repo:"GitHub 仓库 · 版本", issues:"GitHub 仓库 · 议题",
+      xml:"博客 RSS / Atom", x:data.x_ready?"X · 公开原创（API 计费）":"X · 保存关注名单", repo:"GitHub 仓库 · 版本", issues:"GitHub 仓库 · 议题",
       person:"GitHub 个人", org:"GitHub 组织",
     });
     const category=choose("栏目",FeedCore.categories);
@@ -331,23 +331,36 @@ window.theFeedLive = function createLiveReader({
     const note=field("为什么关注（选填）","",160);
     const fields=el("div","edit-pair");
     fields.append(kind,category);
+    const profiles=el("div","line-meta");
+    profiles.hidden=true;
+    const suggested=(data.x_suggestions||[]).filter(p=>!data.subscriptions.some(s=>s.url===p.url));
+    for (const person of suggested) {
+      profiles.append(textButton(person.name,()=>{
+        name.value=person.name;
+        url.value=person.url;
+        editor.dataset.dirty="1";
+        note.focus();
+      }));
+    }
     kind.onchange=()=>{
-      const isProfile=["person","org"].includes(kind.value);
+      profiles.hidden=kind.value!=="x" || !suggested.length;
+      const isProfile=["person","org","x"].includes(kind.value);
       category.value=kind.value==="xml"?"blog":isProfile?"people":"open";
-      url.placeholder=kind.value==="xml"?"https://…/feed.xml":isProfile?"GitHub 用户或组织名":"owner/repo";
+      url.placeholder=kind.value==="x"?"@用户名或 X 个人主页":kind.value==="xml"?"https://…/feed.xml":isProfile?"GitHub 用户或组织名":"owner/repo";
       url.setAttribute("aria-label",url.placeholder);
     };
     category.value="blog";
     url.required=name.required=true;
     const editor=form("添加关注",()=>write({action:"subscribe",kind:kind.value,name:name.value.trim(),
-      url:url.value.trim(),category:category.value,note:note.value.trim()},"已添加，等待首次采集。"));
-    editor.prepend(fields,url,name,note);
+      url:url.value.trim(),category:category.value,note:note.value.trim()},kind.value==="x" && !data.x_ready?"已保存到名单。X 自动取帖尚未启用。":"已添加，等待首次采集。"));
+    editor.prepend(fields,profiles,url,name,note);
     return editor;
   }
   function sourceRow(s,state) {
     const item=el("div","source-entry");
     const row=el("div","task-main");
-    const title=button(s.name,()=>{
+    const manual=s.kind==="x"&&!data.x_ready;
+    const title=manual?link(s.name,s.url):button(s.name,()=>{
       sourceId=s.id;
       manage=false;
       resetFilters();
@@ -369,9 +382,10 @@ window.theFeedLive = function createLiveReader({
         on.checked=s.enabled;
       }
     };
-    row.append(title,on);
+    if(manual) row.append(title,minor("X 名单"));
+    else row.append(title,on);
     const label=FeedCore.categories[s.category] || s.category;
-    const syncInfo=!s.enabled?"已暂停":!state?"等待首次采集":state.error?"同步失败":
+    const syncInfo=manual?"仅保存账号 · 未启用 X API":!s.enabled?"已暂停":!state?"等待首次采集":state.error?"同步失败":
       time(state.fetched_at)+" · "+state.article_count+" 条";
     const info=details(label+" · "+syncInfo,"fold"+(s.enabled&&state?.error?" requires":""));
     if (state?.error) info.append(el("div","problem",state.error));
@@ -394,7 +408,7 @@ window.theFeedLive = function createLiveReader({
     const add=details("＋ 添加博客、项目、个人或组织");
     add.append(subscribeForm());
     view.append(add);
-    const active=(data.subscriptions||[]).filter(s=>s.enabled);
+    const active=(data.subscriptions||[]).filter(s=>s.enabled && (s.kind!=="x"||data.x_ready));
     const states=new Map((data.sources||[]).map(s=>[s.key,s]));
     const sources=[...(data.subscriptions||[])].sort((a,b)=>
       Number(b.custom)-Number(a.custom) || a.name.localeCompare(b.name,"zh-CN"));

@@ -20,3 +20,4 @@ prototype/**
 !local-feed/public_feed.py
 !local-feed/pr_sync.py
 !local-feed/personal.py
+!local-feed/x_posts.py

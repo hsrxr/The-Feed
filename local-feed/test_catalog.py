@@ -2,6 +2,7 @@
 
 import json
 import unittest
+from html import escape
 from unittest.mock import patch
 from urllib.request import Request
 
@@ -18,6 +19,46 @@ def scrape(key, body):
 
 
 class CatalogTests(unittest.TestCase):
+    def test_yc_public_job_attributes(self):
+        jobs = [{"companyName": "Example", "title": "Intern", "type": "Internship",
+                 "url": "/companies/example/jobs/id-dev", "visa": "US only"},
+                {"type": "Internship", "url": "//other.example"}]
+        payload = escape(json.dumps({"props": {"jobPostings": jobs}}))
+        rows = scrape("yc-internships", f'<div data-page="{payload}"></div>')
+        self.assertEqual([r["highlight"] for r in rows], ["Example · Intern"])
+        self.assertIn("US only", rows[0]["content"])
+        self.assertIn("截止时间未知", rows[0]["content"])
+        self.assertEqual(rows[0]["published_at"], "")
+
+    def test_ask_hn(self):
+        rows = scrape("ask-hn", {"hits": [{"objectID": "123", "title": "Ask HN", "story_text": "Why?"},
+                                           {"objectID": "1&other=2", "title": "Bad"}]})
+        self.assertEqual([r["source_url"] for r in rows], ["https://news.ycombinator.com/item?id=123"])
+        self.assertEqual(rows[0]["content"], "Why?")
+
+    def test_yc_past_seasons(self):
+        titles = ["Intern Summer 2020", "2020 Summer Intern", "Fall 2019/Summer 2020", "now and Summer 2020"]
+        jobs = [{"title": title, "type": "Internship", "url": f"/companies/example/jobs/{i}"}
+                for i, title in enumerate(titles)]
+        payload = escape(json.dumps({"props": {"jobPostings": jobs}}))
+        rows = scrape("yc-internships", f'<div data-page="{payload}"></div>')
+        self.assertEqual([r["highlight"] for r in rows], [titles[-1]])
+        self.assertIn("未核实", rows[0]["content"])
+
+    def test_public_listings(self):
+        rows = scrape("superlinear-articles", """
+          <li>2025/04/01<a href="/articles/old">旧文章</a></li>
+          <li>2026/02/28<a href="/articles/new">新文章</a></li>""")
+        self.assertEqual(rows[0]["highlight"], "新文章")
+        rows = scrape("ai-music", '<h3>Music</h3>Meet up <a href="https://test.org">Visit community ↗</a>')
+        self.assertEqual(rows[0]["highlight"], "Music")
+        rows = scrape("hust-mse", """
+          <li><a href="/info/1107/100.htm">企业签约</a>2026-01-01</li>
+          <li><a href="/info/1107/101.htm">具身智能</a>2026-01-02</li>""")
+        self.assertEqual([r["published_at"][:10] for r in rows], ["2026-01-02"])
+        body = '<li>08 2026-07<a href="../info/1069/10333.htm">光电信息大讲堂</a></li>'
+        self.assertEqual(scrape("hust-oei", body)[0]["published_at"][:10], "2026-07-08")
+
     def test_registration_and_boundaries(self):
         self.assertTrue(catalog.DEFAULTS <= set(catalog.CATALOG))
         addresses = [url for _, _, url, _ in catalog.CATALOG.values()]

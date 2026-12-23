@@ -4,10 +4,12 @@ import os
 import re
 import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 from ingest import DEFAULT_KEYS, SOURCES, open_db, sync
 from pr_sync import read_prs, sync_prs
+import x_posts
 from public_feed import validate_url
 
 LOGIN = r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?"
@@ -72,12 +74,17 @@ def payload(path):
             "SELECT * FROM tasks ORDER BY done,day,rowid")]
         pr_state = db.execute("SELECT value FROM prefs WHERE key=?", ("pr:" + user,)).fetchone()
         return dict(cards=visible_cards(db, subs), tasks=tasks, sources=states,
-                    subscriptions=list(subs.values()), github_user=user,
+                    subscriptions=list(subs.values()), github_user=user, x_ready=x_posts.enabled(),
                     prs=read_prs(db, user) if user else [], pr_status=json.loads(pr_state[0]) if pr_state else {},
                     generated_at=max((r["fetched_at"] for r in states if not r["error"]), default=None))
 
 
 def address(kind, raw):
+    if kind == "x":
+        handle = re.sub(r"^https://(?:www\.)?(?:x|twitter)\.com/", "", raw, flags=re.I).rstrip("/").removeprefix("@")
+        if not re.fullmatch(r"[a-zA-Z0-9_]{1,15}", handle):
+            raise ValueError("请填写 X 用户名或个人主页地址")
+        return "https://x.com/" + handle.lower()
     if kind == "xml":
         validate_url(raw)
         return raw
@@ -182,13 +189,16 @@ def update(path, keys=None, include_pr=True):
         user = login(db)
         if keys is None:
             keys = [k for k, s in sources(db).items() if s["enabled"]]
-    result = {}
-    if include_pr and user:
-        status = sync_prs(path, user)
+    if not include_pr or not user:
+        return sync(path, keys)
+    # The anonymous GitHub API can be slow. Make articles available during backfill.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        job = pool.submit(sync_prs, path, user)
+        result = sync(path, keys)
+        status = job.result()
         with open_db(path) as db:
             db.execute("INSERT OR REPLACE INTO prefs VALUES (?,?)", ("pr:" + user, json.dumps(status)))
         result["@pr"] = status
-    result.update(sync(path, keys))
     return result
 
 

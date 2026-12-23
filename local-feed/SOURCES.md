@@ -1,6 +1,6 @@
 # 公开信源
 
-原有 OpenAI、Claude、vLLM-Omni Issues 和 Releases 保留。另有 63 项预设，其中 30 项默认启用。预设是订阅入口，能否获得内容取决于上游网站、访问地区和限流情况。所有项目都保留原链接。
+原有 OpenAI、Claude、vLLM-Omni Issues 和 Releases 保留。另有 68 项预设，其中 32 项默认启用。预设是订阅入口，能否获得内容取决于上游网站、访问地区和限流情况。所有项目都保留原链接。
 
 | 想看什么 | 来源及筛选方式 |
 | --- | --- |
@@ -10,7 +10,9 @@
 | 研究 | Hugging Face 每日论文、RoboColosseum 数据集、METR、Terminal-Bench、MATS 和 Anthropic Institute。arXiv 的 cs.RO、CV、LG、DC、AI 分区优先取机器人、推理、智能体、世界模型等标题，再按原顺序填满 12 项 |
 | 工程 | Anthropic 工程、Claude 开发者、Cloudflare 事故复盘、vLLM、Baseten、FlashInfer、Sunday、Physical Intelligence 和 RoboParty Lab |
 | 找机会 | Conviction 取公开发布和投资组合中的公司官网，保留整个组合。目录次序不代表投资日期。另有 Show HN、V2EX 分享创造、超线性学院成员项目、Manifund 和 RoboParty 招募 |
-| 社区与生活 | 一亩三分地 28 版公开标题，优先经验、实习等主题。另有 Ask HN、V2EX 问与答、OpenBCI、Our World in Data、AQR 因子数据，以及华科软件学院、人工智能与自动化学院和哲学讲座 |
+| 实习 | YC 实习目录展示公司、岗位、地点、工作许可要求和薪资。按标题过滤明确过季的岗位。过季但同时注明 now 的岗位加上「未核实」标记。无日期的岗位可能已经关闭，截止时间和当前开放状态以原站为准 |
+| 校园 | 华科机械学院科研动态过滤签约、颁奖等报道。另有光电信息大讲堂、软件学院、人工智能与自动化学院和哲学讲座。页面日期是通知发布日期，过往讲座仅供回看 |
+| 社区与生活 | 一亩三分地 28 版公开标题，优先经验、实习等主题。Ask HN 用 Algolia 按日期取至少 5 分的发帖。另有超线性学院公开文章、AI Music Events 创作者社区、V2EX 问与答、OpenBCI、Our World in Data 和 AQR 因子数据 |
 
 ## 阅读边界
 
@@ -22,3 +24,4 @@
 ## 维护
 
 目录及默认集合在同目录 catalog.py 的 CATALOG 和 DEFAULTS。已有键用于标识订阅，改显示名时应保留键。优先选稳定 RSS 或 Atom。新增目录站点时，限定域名和路径，补充最小页面样本，再在本目录运行 python -B -m unittest test_catalog。此测试不联网。
+- 可以手动维护 X 账号名单。自托管服务可另行[开启按账号读取公开原创](README.md#x-账号名单)，默认关闭。
