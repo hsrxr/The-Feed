@@ -1,4 +1,4 @@
-const CACHE = "the-feed-app-v1";
+const CACHE = "the-feed-app-v2";
 const STATIC = [
   "/",
   "/manifest.webmanifest",
@@ -35,7 +35,11 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(CACHE);
       try {
         const response = await fetch(event.request);
-        if (response.ok) await cache.put(event.request, response.clone());
+        if (response.headers.has("X-Feed-Private") || response.status === 401 || response.redirected) {
+          await cache.delete(event.request);
+        } else if (response.ok && (STATIC.includes(u.pathname) || u.pathname === "/api/feed")) {
+          await cache.put(event.request, response.clone());
+        }
         return response;
       } catch {
         const saved =

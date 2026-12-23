@@ -15,3 +15,8 @@ prototype/**
 !prototype/reader.css
 !prototype/reader.js
 !prototype/feed-core.cjs
+
+!local-feed/catalog.py
+!local-feed/public_feed.py
+!local-feed/pr_sync.py
+!local-feed/personal.py

@@ -22,3 +22,22 @@ test("incoming content stages only unique additions without moving active articl
   const rows=groupCards([card("a")]);
   assert.deepEqual(stageUpdate(rows,groupCards([card("a"),card("b")]),rows[0].url),{ additions:groupCards([card("b")]), activeUrl:rows[0].url });
 });
+
+test("discovery caps a project across issues, releases and differently branded sources", () => {
+  const rows = groupCards(Array.from({length:24}, (_,i) => ({
+    ...card("issue-"+i,"open","2026-10-31","https://github.com/"+(i%2?"Org/Repo/issues/":"org/repo/releases/tag/v")+i),
+    source_id:i%2?"issues":"releases",
+  })));
+  assert.equal(nextBatch(rows,new Set()).length,2);
+  const other = groupCards([card("o","open","2026-10-30","https://github.com/org/other/issues/1")]);
+  const picked = nextBatch([...rows,...other,...rows],new Set(),()=>0);
+  assert.deepEqual(picked.map(engine.projectKey),["repo:org/repo","repo:org/other","repo:org/repo"]);
+});
+
+test("small sources get a first turn and non-GitHub feeds cannot fill a batch", () => {
+  const rows = groupCards(Array.from({length:50},(_,i) => ({...card("id-"+i),source_id:i<47?"busy":"small-"+i})));
+  const picked = nextBatch(rows,new Set(),()=>0);
+  assert.equal(picked.length,5);
+  assert.ok(picked.slice(1,4).every(x=>x.sourceId.startsWith("small")));
+  assert.equal(new Set(picked.map(x=>x.url)).size,5);
+});

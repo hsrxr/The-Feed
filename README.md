@@ -1,58 +1,32 @@
 # The Feed · 私人阅读台
 
-用一个本地服务定时收集文章和开源项目动态。可以按时间查看最新内容，也可以每次读一组最多 8 篇的未读文章，收藏感兴趣的内容，或通过原始链接继续阅读。
+打开「今日」看计划和自己发起的公开 PR，切到「关注」读最新文章，或在「发现」里随便刷一组。服务端定时采集，手机在同一个页面就能读摘编、评论和检查结果。查看原文仍需访问源站。
 
-## 开始阅读
+## 开始使用
 
-日常使用只需要 **Python 3.11+**。在仓库根目录启动服务，无需安装第三方 Python 包、Node.js 或配置模型密钥。
+在仓库根目录用 Python 3.11+ 启动，无需安装第三方包。
 
 ```sh
 python -B local-feed/feed.py serve --interval 1800
 ```
 
-打开 [http://127.0.0.1:8765/](http://127.0.0.1:8765/)。首次启动会抓取内容，此后每 30 分钟同步一次。如果列表暂时为空，等终端显示同步结果后点「检查更新」。保持进程运行才能继续同步。
+打开 [本机阅读台](http://127.0.0.1:8765/)。服务启动后在后台采集一次，以后每 30 分钟同步。首次打开可能只有少数来源有内容。点「同步」可主动请求采集。
 
-只想看阅读界面时，下载仓库后双击 [prototype/The-Feed.html](prototype/The-Feed.html)。单文件演示内置历史摘编和模拟更新，可离线打开。
-
-## 数据如何流动
-
-```text
-OpenAI News · Claude Blog · vLLM-Omni Issues / Releases
-    ↓
-local-feed/ingest.py    解析、链接去重、记录每个来源的同步结果
-    ↓
-SQLite                  local-feed/data/feed.sqlite3
-    ↓
-local-feed/webapp.py    GET /api/feed 及页面资源
-    ↓
-prototype/              最新、随便刷、详情、收藏
-```
-
-[本地服务](local-feed/README.md) 和 [单文件演示](prototype/README.md) 共用一套阅读器源码。服务启动时读取模板、样式与脚本，浏览器再从接口获取数据。单文件构建使用 [历史 JSON](client/public/data/feed_items.json)，与本地数据库彼此独立。
-
-- **内容范围**　接口返回最新 500 篇以内的文章，保存源站提供的摘编及原始链接。部分来源只提供标题。工程和开源以外的栏目还需要接入对应的来源。
-- **个人记录**　收藏和已读状态归当前浏览器及站点所有。文章离开接口返回范围后，收藏列表可能不再显示它。浏览器可缓存最近读到的信息流，外部原文仍需联网访问。
-- **数据保留**　Git 保存代码和历史演示快照。运行中的 SQLite、密钥和日志单独保留在本机。迁移前请备份数据库，克隆仓库不会带回个人数据。
-
-## 常用命令
-
-| 操作 | 在仓库根目录执行 |
+| 页面 | 可以做什么 |
 | --- | --- |
-| 单次抓取 | `python -B local-feed/feed.py ingest` |
-| 只读已有内容，停用定时抓取 | `python -B local-feed/feed.py serve --interval 0` |
-| 测试采集、存储和 HTTP 服务 | `python -B -m unittest discover -s local-feed -v` |
-| 测试阅读逻辑 | `node --test prototype/feed-core.test.mjs` |
-| 核对单文件演示与源码 | `node prototype/build.mjs --check` |
-| 重建单文件演示 | `node prototype/build.mjs` |
+| 今日 | 记录计划、查看项目进度。填入 GitHub 用户名后可展开 PR 的讨论、评审和 CI。下方展示来自不同项目的近期更新。 |
+| 关注 | 按栏目或来源浏览，按发布时间倒序排列。在「管理关注」里查找、暂停、新增来源，写下关注理由。 |
+| 发现 | 每组最多 8 篇未读内容，同一 GitHub 仓库的议题、版本和 PR 合计最多 2 篇。读完后手动开始下一组。 |
+| 收藏 | 在详情页收藏文章或加入今日计划。收藏和已读状态保存在当前浏览器，较早的收藏可能超出列表范围。 |
 
-使用 pnpm 时，`pnpm feed` 启动本地服务，`pnpm feed:test` 运行上表中的两组测试和快照核对。浏览器测试需要 Chrome 和 Node.js 22.4+，运行方式见各模块说明。
+内置 67 个公开来源，默认启用 34 个。查看[信源目录](local-feed/SOURCES.md)了解覆盖范围和访问限制。服务按来源均衡选出最多 500 篇，部分来源只有标题。计划、订阅和 PR 快照保存在服务端 SQLite，克隆仓库不会复制个人数据。
 
-## 开发入口
+## 手机与开发
 
-- [本地服务、离线验证和 Docker](local-feed/README.md) 包含端口、定时抓取、数据目录和访问范围的配置。服务默认只监听本机，没有内置账号系统。
-- [共享阅读器](prototype/README.md) 说明如何修改界面和维护单文件演示。
-- [旧版 React 阅读器与 LLM 管道](pipeline/README.md) 保留了原有的 `pnpm dev`、权重推荐和中文卡片生成流程。两套数据尚未打通。目前仓库没有定时执行旧管道的 GitHub Actions 工作流。
-- [后续计划](WHATSNEXT.md) 区分当前能力、待接入功能和远期想法。
+- **在 iPhone 上使用**　按 [AWS 单机部署指南](deploy/README.md)配置 HTTPS 和密码，登录后用 Safari 添加到主屏幕。默认的本机地址只能从运行服务的电脑打开。启用密码后读取个人数据需要联网。
+- **维护服务**　[本地服务说明](local-feed/README.md)涵盖同步、登录、数据备份、Docker 和测试。使用 pnpm 时，`pnpm feed` 启动服务，`pnpm feed:test` 运行两组测试并核对快照。
+- **离线看演示**　下载仓库后双击 [The-Feed.html](prototype/The-Feed.html)。它内置历史摘编和模拟更新，独立于服务端数据库。修改界面后按[共享阅读器说明](prototype/README.md)重新生成。
+- **继续开发**　参见[后续计划](WHATSNEXT.md)。[旧版 React 阅读器与 LLM 管道](pipeline/README.md)使用独立的数据和启动命令。
 
 ## License
 

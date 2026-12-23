@@ -11,7 +11,10 @@ from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
+
+from catalog import CATALOG, DEFAULTS, fetch_extra
+from public_feed import public_xml
 from xml.etree import ElementTree as ET
 
 SOURCES = {
@@ -30,7 +33,15 @@ SOURCES = {
         "xml",
     ),
 }
+DEFAULT_KEYS = set(SOURCES) | DEFAULTS
+SOURCES.update(CATALOG)
 CAP = 4_000_000
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
 
 
 def utcnow():
@@ -114,7 +125,7 @@ def card(title, link, summary, stamp, source, category):
 
 
 def parse(body, source, category):
-    if re.search(rb"<!\s*(DOCTYPE|ENTITY)", body, re.I):
+    if b"\x00" in body or re.search(rb"<!\s*(DOCTYPE|ENTITY)", body, re.I):
         raise ValueError("Unsupported XML declaration")
     root = ET.fromstring(body)
 
@@ -156,26 +167,40 @@ def parse(body, source, category):
     return items
 
 
-def pull(key):
-    source, category, url, kind = SOURCES[key]
+def pull(key, spec=None):
+    source, category, url, kind = spec or SOURCES[key]
+    if spec and kind == "xml":
+        return parse(public_xml(url, CAP), source, category)
+    if kind in ("person", "repo"):
+        kind = "xml"
+    if kind == "issues":
+        kind = "github"
+    if kind not in ("xml", "github", "org"):
+        return fetch_extra(url, kind, source, category)
     req = Request(
         url,
         headers={
             "User-Agent": "The-Feed-local-reader/1.0",
             "Accept": "application/json"
-            if kind == "github"
+            if kind in ("github", "org")
             else "application/rss+xml,application/atom+xml,application/xml",
         },
     )
-    if kind == "github" and os.environ.get("FEED_GITHUB_TOKEN"):
+    api = kind in ("github", "org") and url.startswith("https://api.github.com/")
+    if api and os.environ.get("FEED_GITHUB_TOKEN"):
         req.add_header("Authorization", "Bearer " + os.environ["FEED_GITHUB_TOKEN"])
-    with urlopen(req, timeout=15) as res:
+    opener = build_opener(NoRedirect).open if api else urlopen
+    with opener(req, timeout=15) as res:
         body = res.read(CAP + 1)
         if len(body) > CAP:
             raise ValueError("Feed exceeds size limit")
     if kind == "xml":
         return parse(body, source, category)
     items = json.loads(body)
+    if kind == "org":
+        return [result for i in items if not i.get("private") and (result := card(
+            i.get("full_name"), i.get("html_url", ""), i.get("description"),
+            i.get("pushed_at"), source, category))]
     out = []
     for i in items:
         if "pull_request" in i:
@@ -203,6 +228,22 @@ def open_db(path):
             db.executescript(
                 "CREATE TABLE IF NOT EXISTS cards (source_url TEXT PRIMARY KEY, highlight TEXT NOT NULL, content TEXT NOT NULL, published_at TEXT NOT NULL, source_name TEXT NOT NULL, category TEXT NOT NULL); CREATE TABLE IF NOT EXISTS sync_state (key TEXT PRIMARY KEY, fetched_at TEXT NOT NULL, article_count INTEGER NOT NULL, error TEXT);"
             )
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS prefs (key TEXT PRIMARY KEY,value TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY,title TEXT NOT NULL,
+                    project TEXT NOT NULL,day TEXT NOT NULL,done INTEGER NOT NULL);
+                CREATE TABLE IF NOT EXISTS follows (id TEXT PRIMARY KEY,name TEXT,
+                    category TEXT,url TEXT,kind TEXT,enabled INTEGER NOT NULL,note TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS membership (source_id TEXT NOT NULL,
+                    source_url TEXT NOT NULL,first_seen TEXT NOT NULL,PRIMARY KEY(source_id,source_url));
+                CREATE INDEX IF NOT EXISTS member_url ON membership(source_url);
+            """)
+            if not db.execute("SELECT 1 FROM prefs WHERE key='migrated'").fetchone():
+                for key, (name, *_) in SOURCES.items():
+                    db.execute("""INSERT OR IGNORE INTO membership SELECT ?,source_url,published_at
+                                  FROM cards WHERE source_name=?""", (key, name))
+                db.execute("INSERT OR IGNORE INTO prefs VALUES ('migrated','1')")
+                db.commit()
             yield db
 
 
@@ -223,24 +264,40 @@ def read_cards(db):
 
 
 def sync(path, keys):
+    with open_db(path) as db:
+        custom = {r["id"]: tuple(r)[1:] for r in db.execute(
+            "SELECT id,name,category,url,kind FROM follows WHERE enabled=1 AND url IS NOT NULL")}
+    keys = [k for k in dict.fromkeys(keys) if k in SOURCES or k in custom]
+    if not keys:
+        return {}
+
     def fetch(key):
         try:
-            cards = pull(key)
+            cards = pull(key, custom[key]) if key in custom else pull(key)
             if not cards:
                 raise ValueError("No valid entries received")
-            return key, cards, None
+            return key, cards[:50 if key == "conviction" else 12], None
         except Exception as ex:
-            return key, [], f"{type(ex).__name__}: {str(ex)[:240]}"
+            message = f"{type(ex).__name__}: {str(ex)[:180]}"
+            if key in custom:
+                message = f"{type(ex).__name__} · 请检查公开订阅地址"
+            return key, [], message
 
     out = {}
-    with ThreadPoolExecutor(max_workers=len(keys)) as pool:
-        for key, cards, error in pool.map(fetch, keys):
+    with ThreadPoolExecutor(max_workers=min(len(keys), 6)) as pool:
+        from concurrent.futures import as_completed
+        for future in as_completed([pool.submit(fetch, k) for k in keys]):
+            key, cards, error = future.result()
             with open_db(path) as db:
+                db.execute("BEGIN IMMEDIATE")
+                if key in custom and not db.execute("SELECT 1 FROM follows WHERE id=?", (key,)).fetchone():
+                    continue
+                now = utcnow()
                 if not error:
                     store(db, cards)
-                db.execute(
-                    "INSERT OR REPLACE INTO sync_state VALUES (?,?,?,?)",
-                    (key, utcnow(), len(cards), error),
-                )
+                    db.executemany("INSERT OR IGNORE INTO membership VALUES (?,?,?)",
+                                   ((key, c["source_url"], now) for c in cards))
+                db.execute("INSERT OR REPLACE INTO sync_state VALUES (?,?,?,?)",
+                           (key, now, len(cards), error))
             out[key] = {"received": len(cards), "error": error}
     return out

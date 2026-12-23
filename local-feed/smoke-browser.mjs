@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import core from "../prototype/feed-core.cjs";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -117,19 +118,36 @@ try {
     deviceScaleFactor: 2,
     mobile: true,
   });
+  async function openLatest() {
+    await run("document.querySelector('[data-mode=latest]').click()");
+    await retry(
+      () => run("document.querySelectorAll('.row').length>0"),
+      "latest articles"
+    );
+  }
   await call("Page.navigate", { url: base });
   await retry(
-    () =>
-      run(
-        "document.querySelectorAll('.row').length>0 && !!navigator.serviceWorker.controller"
-      ),
-    "live rows and active service worker"
+    () => run(
+      "!!document.querySelector('[data-mode=today][aria-pressed=true]') && !!document.querySelector('.section-head') && !!navigator.serviceWorker.controller"
+    ),
+    "today view and active service worker"
   );
+  assert.equal(await run("document.querySelector('.section-head h2').textContent"), "今天想做");
+  assert.equal(await run("document.querySelectorAll('.task-row').length"), raw.tasks?.length ?? 0);
+  assert.equal(await run("document.documentElement.scrollWidth<=innerWidth"), true);
+  await openLatest();
+  await run("document.querySelector('.section-head button').click()");
+  assert.equal(
+    await run("document.querySelectorAll('.source-entry [role=switch]').length"),
+    raw.subscriptions?.length ?? 0
+  );
+  assert.equal(await run("document.querySelector('.panel summary').textContent.includes('添加')"), true);
+  await openLatest();
   await run("fetch('/api/feed').then(r=>r.json()).then(r=>r.cards.length)");
   const start = await run("document.querySelector('.title').textContent");
-  assert.equal(start, raw.cards[0].highlight);
+  assert.equal(start, core.latest(core.groupCards(raw.cards))[0].title);
   const status = await run("document.querySelector('.proof span').textContent");
-  assert.match(status, /本地服务器|部分来源未同步/);
+  assert.match(status, /本地服务器|部分来源未同步|同步中|私人服务器|私人阅读台/);
   assert.equal(
     await run("document.documentElement.scrollWidth<=innerWidth"),
     true
@@ -145,9 +163,6 @@ try {
     "API response cached"
   );
   assert.equal(cacheReady, true);
-  // This temporary Chrome profile must recover through the service worker,
-  // without passing on the reader's earlier localStorage preview.
-  await run("localStorage.removeItem('the-feed-local-payload-v1')");
   if (service) {
     assert.equal(service.exitCode, null, "Test server exited before shutdown");
     const ended = new Promise(resolve => service.once("exit", resolve));
@@ -184,7 +199,7 @@ try {
     await retry(
       () =>
         run(
-          "document.querySelectorAll('.row').length>0 && document.querySelector('.proof span').textContent.includes('离线缓存')"
+          "!!document.querySelector('.section-head') && document.querySelector('.proof span').textContent.includes('离线缓存')"
         ),
       "offline reload from saved data"
     );
@@ -196,6 +211,7 @@ try {
     );
     throw e;
   }
+  await openLatest();
   assert.equal(
     await run("document.querySelector('.title').textContent"),
     start
@@ -206,7 +222,7 @@ try {
     "Expected a cached API response from the service worker"
   );
   console.log(
-    "Phone-sized Chrome: live API article -> reader; service worker offline reload verified."
+    "Phone-sized Chrome: today, subscriptions, latest article and offline reload verified."
   );
 } finally {
   for (const socket of sockets) socket.close();

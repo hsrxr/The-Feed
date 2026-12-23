@@ -1,6 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
 COPY local-feed/feed.py local-feed/ingest.py local-feed/webapp.py \
+     local-feed/catalog.py local-feed/public_feed.py local-feed/pr_sync.py local-feed/personal.py \
      local-feed/manifest.webmanifest local-feed/sw.js \
      local-feed/live-bootstrap.js local-feed/live-client.js /app/local-feed/
 COPY prototype/template.html prototype/reader.css prototype/reader.js prototype/feed-core.cjs /app/prototype/

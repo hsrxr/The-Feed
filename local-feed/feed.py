@@ -3,11 +3,11 @@
 import argparse
 import json
 import os
-import sqlite3
 import threading
 from pathlib import Path
 
-from ingest import SOURCES, sync
+from ingest import SOURCES
+from personal import update
 from webapp import server
 
 HERE = Path(__file__).resolve().parent
@@ -29,27 +29,20 @@ def main():
     )
     p.add_argument("--source", action="append", choices=SOURCES)
     args = p.parse_args()
-    keys = args.source or list(SOURCES)
     if 0 < args.interval < 300 or args.interval < 0:
         p.error("--interval must be 0 or at least 300 seconds")
 
-    def update():
-        return sync(args.db, keys)
-
     if args.command == "ingest":
-        result = update()
+        result = update(args.db, args.source, include_pr=not args.source)
         print(json.dumps(result), flush=True)
-        return int(all(row["error"] for row in result.values()))
-    with server(args.host, args.port, args.db) as http:
+        return int(bool(result) and all(row["error"] for row in result.values()))
+    with server(args.host, args.port, args.db, keys=args.source) as http:
         if args.interval:
 
             def worker():
                 stop = threading.Event()
                 while True:
-                    try:
-                        print(json.dumps(update()), flush=True)
-                    except (OSError, sqlite3.Error) as e:
-                        print(f"Ingest failed: {e}", flush=True)
+                    http.refresh.request()
                     stop.wait(args.interval)
 
             threading.Thread(target=worker, daemon=True).start()

@@ -1,0 +1,316 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: The Feed private reader on one Amazon Linux 2023 instance, HTTPS on an Elastic IP.
+Parameters:
+  CodeRef:
+    Type: String
+    Description: Reviewed full commit SHA (preferred) or trusted branch name in hsrxr/The-Feed.
+    AllowedPattern: '[A-Za-z0-9][A-Za-z0-9./_-]{0,159}'
+  GitHubUser:
+    Type: String
+    Description: Optional public GitHub login for the PR inbox.
+    Default: ''
+    AllowedPattern: '^([A-Za-z0-9][A-Za-z0-9-]{0,38})?$'
+  Image:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+Resources:
+  Network:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.127.0.0/24
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+  Attach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Network
+      InternetGatewayId: !Ref Gateway
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: 10.127.0.0/25
+      MapPublicIpOnLaunch: false
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Network
+  Internet:
+    Type: AWS::EC2::Route
+    DependsOn: Attach
+    Properties:
+      RouteTableId: !Ref Routes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Gateway
+  RouteLink:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref Routes
+      SubnetId: !Ref Subnet
+  WebOnly:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTPS and ACME HTTP challenge only
+      VpcId: !Ref Network
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+  IP:
+    Type: AWS::EC2::EIP
+    DependsOn: Attach
+    Properties:
+      Domain: vpc
+  Password:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: !Sub 'Private reader login for ${AWS::StackName}'
+      GenerateSecretString:
+        PasswordLength: 32
+        ExcludePunctuation: true
+        IncludeSpace: false
+  Release:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub '/the-feed/${AWS::StackName}/release'
+      Type: String
+      Tier: Standard
+      Value: !Sub '${CodeRef}:${GitHubUser}'
+  FeedRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReaderConfiguration
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref Password
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub 'arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${Release}'
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref FeedRole]
+  Signal:
+    Type: AWS::CloudFormation::WaitConditionHandle
+  Host:
+    Type: AWS::EC2::Instance
+    DependsOn: [Internet, RouteLink]
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: t3.micro
+      CreditSpecification: {CPUCredits: standard}
+      SubnetId: !Ref Subnet
+      SecurityGroupIds: [!Ref WebOnly]
+      IamInstanceProfile: !Ref Profile
+      MetadataOptions:
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
+      Tags:
+        - {Key: Name, Value: !Ref 'AWS::StackName'}
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeType: gp3
+            VolumeSize: 10
+            Encrypted: true
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          signal() {
+            curl -fsS --retry 4 -X PUT -H 'Content-Type:' --data-binary \
+              "{\"Status\":\"$1\",\"Reason\":\"$2\",\"UniqueId\":\"reader\",\"Data\":\"setup\"}" \
+              '${Signal}'
+          }
+          trap 'signal FAILURE "Bootstrap failed at line $LINENO"' ERR
+          # The separate Elastic IP association happens after EC2 launch.
+          for attempt in {1..60}; do
+            if curl -fsS --max-time 5 https://github.com/robots.txt >/dev/null; then break; fi
+            sleep 5
+          done
+          dnf -y install python3.11 python3.11-pip python3.11-pip-wheel python3.11-setuptools-wheel nginx git-core
+          python3.11 -m venv /opt/acme
+          /opt/acme/bin/pip install --disable-pip-version-check 'certbot==5.12.1'
+          useradd --system --home-dir /var/lib/the-feed --shell /sbin/nologin thefeed
+          install -d -o thefeed -g thefeed -m 0700 /var/lib/the-feed
+          install -d /opt/the-feed /var/www/acme
+          cat >/etc/systemd/system/the-feed.service <<'UNIT'
+          [Unit]
+          Description=The Feed
+          After=network-online.target
+          [Service]
+          User=thefeed
+          Group=thefeed
+          WorkingDirectory=/opt/the-feed/current
+          EnvironmentFile=/run/the-feed.env
+          ExecStart=/usr/bin/python3.11 -B local-feed/feed.py serve --host 127.0.0.1 --port 8765 --db /var/lib/the-feed/feed.sqlite3 --interval 1800
+          Restart=on-failure
+          RestartSec=10
+          UMask=0077
+          NoNewPrivileges=true
+          ProtectSystem=strict
+          ReadWritePaths=/var/lib/the-feed
+          ProtectHome=true
+          PrivateTmp=true
+          PrivateDevices=true
+          IPAddressDeny=169.254.169.254/32
+          UNIT
+          cat >/usr/local/sbin/feed-update <<'SCRIPT'
+          #!/bin/bash
+          set -euo pipefail
+          umask 022
+          export AWS_DEFAULT_REGION='${AWS::Region}' AWS_PAGER=''
+          cfg=$(aws ssm get-parameter --name '${Release}' --query Parameter.Value --output text)
+          IFS=: read -r ref login <<< "$cfg"
+          [[ "$ref" =~ ^[a-zA-Z0-9][a-zA-Z0-9./_-]{0,159}$ ]]
+          [[ "$login" =~ ^[a-zA-Z0-9-]{0,39}$ ]]
+          password=$(aws secretsmanager get-secret-value --secret-id '${Password}' --query SecretString --output text)
+          [[ "$password" =~ ^[A-Za-z0-9]{18,128}$ ]]
+          cd /opt/the-feed
+          origin=https://github.com/hsrxr/The-Feed.git
+          if [[ "$ref" =~ ^[0-9a-f]{40}$ ]]; then
+            sha=$ref
+          else
+            sha=$(git ls-remote --exit-code "$origin" "refs/heads/$ref" | cut -f1)
+          fi
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          if [[ ! -d "$sha" ]]; then
+            tmp=$(mktemp -d)
+            trap 'rm -rf "$tmp"' EXIT
+            git -C "$tmp" init -q
+            git -C "$tmp" fetch -q --depth=1 --no-tags "$origin" "$sha"
+            git -C "$tmp" checkout --detach -q "$sha"
+            test -f "$tmp/local-feed/feed.py"
+            grep -q -r --include='*.py' FEED_PASSWORD "$tmp/local-feed"
+            chmod 755 "$tmp"
+            mv "$tmp" "$sha"
+            trap - EXIT
+          fi
+          umask 077
+          printf 'FEED_PASSWORD=%s\nFEED_GITHUB_USER=%s\n' "$password" "$login" >/run/the-feed.env.new
+          if [[ "$(readlink current || true)" != "$sha" ]] || ! cmp -s /run/the-feed.env.new /run/the-feed.env; then
+            rm -f /run/the-feed-private
+            mv /run/the-feed.env.new /run/the-feed.env
+            ln -sfn "$sha" current
+            systemctl restart the-feed
+          else
+            rm /run/the-feed.env.new
+            systemctl start the-feed
+          fi
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8765/healthz >/dev/null
+          code=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/api/feed)
+          [[ "$code" == 401 || "$code" == 403 ]] || { rm -f /run/the-feed-private; exit 1; }
+          touch /run/the-feed-private
+          SCRIPT
+          chmod 700 /usr/local/sbin/feed-update
+          cat >/etc/systemd/system/feed-update.service <<'UNIT'
+          [Unit]
+          Wants=network-online.target
+          After=network-online.target
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/sbin/feed-update
+          TimeoutStartSec=240
+          UNIT
+          cat >/etc/systemd/system/feed-update.timer <<'UNIT'
+          [Timer]
+          OnBootSec=15s
+          OnUnitActiveSec=5min
+          [Install]
+          WantedBy=timers.target
+          UNIT
+          cat >/etc/nginx/nginx.conf <<'NGINX'
+          user nginx;
+          worker_processes auto;
+          events { worker_connections 512; }
+          http {
+            access_log off;
+            limit_req_zone $binary_remote_addr zone=signin:1m rate=5r/m;
+            server {
+              listen 80 default_server;
+              location ^~ /.well-known/acme-challenge/ { root /var/www/acme; }
+              location / { return 308 https://${IP}$request_uri; }
+            }
+            include /etc/nginx/feed-https*.conf;
+          }
+          NGINX
+          systemctl daemon-reload
+          # The instance profile may take a moment to propagate on first boot.
+          for attempt in {1..4}; do
+            if systemctl start feed-update; then break; fi
+            sleep 10
+          done
+          test -f /run/the-feed-private
+          systemctl enable --now feed-update.timer nginx
+          /opt/acme/bin/certbot certonly -n --agree-tos --register-unsafely-without-email \
+            --preferred-profile shortlived --webroot -w /var/www/acme --ip-address '${IP}'
+          cat >/etc/nginx/feed-https.conf <<'NGINX'
+          server {
+            listen 443 ssl default_server;
+            ssl_certificate /etc/letsencrypt/live/${IP}/fullchain.pem;
+            ssl_certificate_key /etc/letsencrypt/live/${IP}/privkey.pem;
+            ssl_protocols TLSv1.2 TLSv1.3;
+            if ($host != ${IP}) { return 421; }
+            if (!-f /run/the-feed-private) { return 503; }
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Real-IP $remote_addr;
+            location = /login {
+              limit_req zone=signin burst=10 nodelay;
+              proxy_pass http://127.0.0.1:8765;
+            }
+            location / { proxy_pass http://127.0.0.1:8765; }
+          }
+          NGINX
+          nginx -t
+          systemctl reload nginx
+          cat >/etc/systemd/system/feed-renew.service <<'UNIT'
+          [Service]
+          Type=oneshot
+          ExecStart=/opt/acme/bin/certbot renew --quiet --deploy-hook "systemctl reload nginx"
+          UNIT
+          cat >/etc/systemd/system/feed-renew.timer <<'UNIT'
+          [Timer]
+          OnBootSec=10min
+          OnUnitActiveSec=12h
+          RandomizedDelaySec=30min
+          [Install]
+          WantedBy=timers.target
+          UNIT
+          systemctl daemon-reload
+          systemctl enable --now feed-renew.timer
+          curl -fsS --retry 4 --retry-connrefused --connect-to '${IP}:443:127.0.0.1:443' https://${IP}/healthz
+          signal SUCCESS "HTTPS and authentication ready"
+  BindIP:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt IP.AllocationId
+      InstanceId: !Ref Host
+  Ready:
+    Type: AWS::CloudFormation::WaitCondition
+    DependsOn: BindIP
+    Properties:
+      Handle: !Ref Signal
+      Timeout: '1500'
+Outputs:
+  ReaderURL:
+    Description: Add to the iPhone Home Screen from Safari.
+    Value: !Sub 'https://${IP}/'
+  LoginSecret:
+    Description: Use Secrets Manager to retrieve the login password privately.
+    Value: !Ref Password
+  ReleaseSetting:
+    Value: !Ref Release
