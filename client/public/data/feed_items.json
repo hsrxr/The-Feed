@@ -1,13 +1,319 @@
 {
   "version": 1,
-  "generated_at": "2026-05-06T08:49:39.476473+00:00",
+  "generated_at": "2026-05-09T07:40:06.391418+00:00",
   "stats": {
     "sources_count": 9,
-    "articles_fetched": 53,
-    "new_cards": 50,
-    "total_cards": 72
+    "articles_fetched": 38,
+    "new_cards": 51,
+    "total_cards": 123
   },
   "cards": [
+    {
+      "id": "hacker_news-https___www_pcmag_com_news_meta-shuts-down-end-to-end-encryption-for",
+      "type": "news",
+      "content": "Meta 已关闭 Instagram 私信（DMs）的端到端加密功能。该功能此前在部分用户中测试，旨在保护用户通信隐私，但现已被撤回。此举引发对用户数据安全和隐私承诺的质疑，尤其是在 Meta 长期面临隐私监管压力的背景下。",
+      "highlight": "Meta 关闭 Instagram 私信端到端加密",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.pcmag.com/news/meta-shuts-down-end-to-end-encryption-for-instagram-dms-messaging",
+      "category": "tech",
+      "tags": [
+        "Meta",
+        "Instagram",
+        "端到端加密",
+        "隐私",
+        "安全"
+      ],
+      "published_at": "2026-05-08T21:47:47+00:00",
+      "created_at": "2026-05-09T07:37:46.788071+00:00"
+    },
+    {
+      "id": "hacker_news-https___www_jefftk_com_p_ai-is-breaking-two-vulnerability-cultures-0",
+      "type": "news",
+      "content": "AI 正在打破两种漏洞文化：一种是依赖人工发现和公开披露的“传统安全研究文化”，另一种是依赖自动化扫描和低调修复的“企业安全文化”。AI 生成的代码和自动化漏洞挖掘工具正在模糊这两种文化的边界，导致漏洞发现速度远超修复能力，且公开披露与私下修复之间的平衡被打破。",
+      "highlight": "AI 生成的代码和自动化漏洞挖掘工具正在模糊两种安全文化的边界",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.jefftk.com/p/ai-is-breaking-two-vulnerability-cultures",
+      "category": "tech",
+      "tags": [
+        "AI",
+        "安全",
+        "漏洞文化",
+        "自动化"
+      ],
+      "published_at": "2026-05-08T17:55:08+00:00",
+      "created_at": "2026-05-09T07:37:52.551999+00:00"
+    },
+    {
+      "id": "hacker_news-https___www_jefftk_com_p_ai-is-breaking-two-vulnerability-cultures-1",
+      "type": "insight",
+      "content": "传统安全社区依赖人工发现漏洞并公开披露以推动修复，而企业安全文化则倾向于自动化扫描并低调修复以避免曝光。AI 的介入使得漏洞发现变得廉价且大规模，但修复资源并未同步增长，导致“漏洞堆积”现象加剧。作者认为，这种文化冲突的后果是：公开披露可能不再能有效推动修复，反而成为攻击者的指南；而企业若继续沉默修复，则可能失去社区的信任与协作。",
+      "highlight": "漏洞发现变得廉价且大规模，但修复资源并未同步增长",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.jefftk.com/p/ai-is-breaking-two-vulnerability-cultures",
+      "category": "tech",
+      "tags": [
+        "AI",
+        "安全",
+        "漏洞文化",
+        "信任"
+      ],
+      "published_at": "2026-05-08T17:55:08+00:00",
+      "created_at": "2026-05-09T07:37:52.551999+00:00"
+    },
+    {
+      "id": "hacker_news-https___www_webdesignmuseum_org_flash-game-exhibitions_cartoon-netwo",
+      "type": "news",
+      "content": "网络设计博物馆（Web Design Museum）近期上线了Cartoon Network Flash游戏专题展览。该展览收录了2000年代初期Cartoon Network在其网站上发布的经典Flash游戏，包括《德克斯特的实验室》、《飞天小女警》、《鸡与牛》等IP改编作品。这些游戏曾依赖Adobe Flash技术运行，如今通过模拟器或归档项目（如Flashpoint）得以重现。展览不仅展示了游戏界面截图，还提供了历史背景与技术解析，记录了Flash游戏作为早期互联网文化重要组成部分的兴衰历程。",
+      "highlight": "记录了Flash游戏作为早期互联网文化重要组成部分的兴衰历程",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.webdesignmuseum.org/flash-game-exhibitions/cartoon-network-flash-games",
+      "category": "tech",
+      "tags": [
+        "Cartoon Network",
+        "Flash游戏",
+        "互联网考古",
+        "Web Design Museum"
+      ],
+      "published_at": "2026-05-08T16:29:52+00:00",
+      "created_at": "2026-05-09T07:37:55.491498+00:00"
+    },
+    {
+      "id": "hacker_news-https___btxx_org_posts_memory_-0",
+      "type": "news",
+      "content": "一位开发者成功在仅 512MB 内存的 Raspberry Pi Zero 上，通过将整个网站运行在 RAM 磁盘中（而非 SD 卡），实现了极低延迟的网页服务。该方案消除了 SD 卡读写瓶颈，使页面加载时间缩短至毫秒级，同时大幅降低了存储磨损。",
+      "highlight": "将整个网站运行在 RAM 磁盘中，消除 SD 卡读写瓶颈",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://btxx.org/posts/memory/",
+      "category": "tech",
+      "tags": [
+        "树莓派",
+        "RAM磁盘",
+        "网站部署"
+      ],
+      "published_at": "2026-05-08T15:10:35+00:00",
+      "created_at": "2026-05-09T07:38:00.090711+00:00"
+    },
+    {
+      "id": "hacker_news-https___btxx_org_posts_memory_-1",
+      "type": "insight",
+      "content": "对于低功耗、低成本的边缘设备，RAM 磁盘方案比传统 SSD 或 SD 卡更适合静态网站托管：它不仅提升响应速度，还能显著延长存储介质寿命。这一实践打破了“廉价硬件必然慢”的固有认知，展示了极端优化下的性能潜力。",
+      "highlight": "打破了“廉价硬件必然慢”的固有认知",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://btxx.org/posts/memory/",
+      "category": "tech",
+      "tags": [
+        "性能优化",
+        "嵌入式系统",
+        "技术思维"
+      ],
+      "published_at": "2026-05-08T15:10:35+00:00",
+      "created_at": "2026-05-09T07:38:00.090711+00:00"
+    },
+    {
+      "id": "openai_blog-https___openai_com_index_running-codex-safely-0",
+      "type": "insight",
+      "content": "OpenAI 通过沙箱隔离、审批机制、网络策略和原生代理遥测这四重安全框架，确保 Codex 在编码代理场景下的安全与合规运行。这标志着 AI 辅助编程从“输出代码”向“自主执行代码”的关键安全跃迁。",
+      "highlight": "四重安全框架：沙箱、审批、网络策略、原生遥测",
+      "author": "OpenAI Blog",
+      "source_name": "OpenAI Blog",
+      "source_url": "https://openai.com/index/running-codex-safely",
+      "category": "tech",
+      "tags": [
+        "AI安全",
+        "Codex",
+        "代理安全",
+        "沙箱"
+      ],
+      "published_at": "2026-05-08T12:30:00+00:00",
+      "created_at": "2026-05-09T07:38:02.759918+00:00"
+    },
+    {
+      "id": "hacker_news-https___www_war_gov_UFO_-0",
+      "type": "news",
+      "content": "美国政府首次公开发布一批不明空中现象（UAP）相关文件与视频。这批材料由五角大楼下属的全域异常解决办公室（AARO）整理，此前长期保密。发布平台为 war.gov 专属页面，标志着美国政府在该议题上从“被动回应”转向“主动披露”的转折点。",
+      "highlight": "美国政府首次公开发布UAP文件与视频",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.war.gov/UFO/",
+      "category": "tech",
+      "tags": [
+        "UAP",
+        "五角大楼",
+        "美国政府",
+        "信息公开"
+      ],
+      "published_at": "2026-05-08T12:10:25+00:00",
+      "created_at": "2026-05-09T07:38:05.271897+00:00"
+    },
+    {
+      "id": "hacker_news-https___www_bbc_com_news_articles_cp3pww9g0p5o-0",
+      "type": "news",
+      "content": "BBC报道，著名博物学家大卫·爱登堡（David Attenborough）即将迎来百岁生日。他一生致力于自然纪录片的制作与环境保护事业，其标志性的解说风格和对地球生态的深刻洞察影响了全球数代人。",
+      "highlight": "大卫·爱登堡即将迎来百岁生日",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.bbc.com/news/articles/cp3pww9g0p5o",
+      "category": "tech",
+      "tags": [
+        "大卫·爱登堡",
+        "自然纪录片",
+        "BBC",
+        "生日"
+      ],
+      "published_at": "2026-05-08T12:03:26+00:00",
+      "created_at": "2026-05-09T07:38:07.585203+00:00"
+    },
+    {
+      "id": "hacker_news-https___meshtastic_org_docs_introduction_-0",
+      "type": "news",
+      "content": "Meshtastic 是一个基于 LoRa 无线通信协议的开源项目，允许用户在没有蜂窝网络或互联网的情况下，通过低成本硬件设备（如 ESP32 微控制器和 SX1262 射频模块）建立长距离、低功耗的 mesh 网络。该网络主要用于文本消息传递和位置共享，覆盖范围可达数公里至数十公里，适用于户外探险、应急通信和离线区域。",
+      "highlight": "基于 LoRa 的开源 mesh 网络，无需蜂窝网络即可通信",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://meshtastic.org/docs/introduction/",
+      "category": "tech",
+      "tags": [
+        "开源",
+        "LoRa",
+        "mesh网络",
+        "应急通信"
+      ],
+      "published_at": "2026-05-08T11:22:11+00:00",
+      "created_at": "2026-05-09T07:38:10.310258+00:00"
+    },
+    {
+      "id": "hacker_news-https___www_cnbc_com_2026_05_08_aws-outage-data-center-fanduel-coinb",
+      "type": "news",
+      "content": "AWS 位于美国弗吉尼亚州北部的核心数据中心于 2026 年 5 月 7 日发生严重宕机，预计恢复时间将长达数小时。该区域是 AWS 全球最重要的可用区之一，承载着大量企业客户的关键业务。事故已通过 AWS 官方健康仪表板确认，第三方如 The Register 和 Reuters 均进行了报道，Hacker News 上讨论热度极高，有 201 个点赞和 136 条评论。",
+      "highlight": "恢复时间预计将长达数小时",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://www.cnbc.com/2026/05/08/aws-outage-data-center-fanduel-coinbase.html",
+      "category": "tech",
+      "tags": [
+        "AWS",
+        "数据中心宕机",
+        "云服务",
+        "弗吉尼亚"
+      ],
+      "published_at": "2026-05-08T03:31:58+00:00",
+      "created_at": "2026-05-09T07:38:13.418946+00:00"
+    },
+    {
+      "id": "hacker_news-https___mojolang_org_-0",
+      "type": "news",
+      "content": "Mojo 编程语言正式发布 1.0 Beta 版本。Mojo 由 Modular 公司开发，定位为 Python 的超集，旨在结合 Python 的易用性与 C/C++ 的性能，特别适用于 AI 和高性能计算领域。该版本标志着语言从早期实验阶段进入可实际应用的关键里程碑。",
+      "highlight": "Mojo 1.0 Beta 发布",
+      "author": "Hacker News Top",
+      "source_name": "Hacker News Top",
+      "source_url": "https://mojolang.org/",
+      "category": "tech",
+      "tags": [
+        "Mojo",
+        "编程语言",
+        "AI",
+        "高性能计算"
+      ],
+      "published_at": "2026-05-08T02:49:01+00:00",
+      "created_at": "2026-05-09T07:38:15.996524+00:00"
+    },
+    {
+      "id": "nvidia_ir-https___blogs_nvidia_com_blog_energy-secretary-chris-wright-ian-buck_-",
+      "type": "news",
+      "content": "美国能源部长克里斯·赖特与英伟达副总裁伊恩·巴克在SCSP AI+博览会上共同提出“AI将帮助建设其所需的能源”这一核心论点。在30分钟的炉边谈话中，双方主张美国应通过AI技术推动下一代能源基础设施建设，以支撑国家未来百年的发展。",
+      "highlight": "AI将帮助建设其所需的能源",
+      "author": "NVIDIA Investor Relations",
+      "source_name": "NVIDIA Investor Relations",
+      "source_url": "https://blogs.nvidia.com/blog/energy-secretary-chris-wright-ian-buck/",
+      "category": "market",
+      "tags": [
+        "NVIDIA",
+        "美国能源部",
+        "AI能源",
+        "SCSP博览会"
+      ],
+      "published_at": "2026-05-07T19:14:00+00:00",
+      "created_at": "2026-05-09T07:38:18.792016+00:00"
+    },
+    {
+      "id": "nvidia_ir-https___blogs_nvidia_com_blog_geforce-now-thursday-gaijin-sso_-0",
+      "type": "news",
+      "content": "NVIDIA 宣布 GeForce NOW 云游戏平台现已支持 Gaijin 单点登录（Single Sign-On）。该功能旨在减少玩家登录步骤，让用户更快速地进入《战争雷霆》等 Gaijin 旗下游戏。此举标志着 GeForce NOW 在简化跨设备登录体验上又迈出一步，尤其适合频繁在不同终端间切换的云游戏玩家。",
+      "highlight": "GeForce NOW 现已支持 Gaijin 单点登录",
+      "author": "NVIDIA Investor Relations",
+      "source_name": "NVIDIA Investor Relations",
+      "source_url": "https://blogs.nvidia.com/blog/geforce-now-thursday-gaijin-sso/",
+      "category": "market",
+      "tags": [
+        "NVIDIA",
+        "GeForce NOW",
+        "Gaijin",
+        "云游戏",
+        "单点登录"
+      ],
+      "published_at": "2026-05-07T13:00:27+00:00",
+      "created_at": "2026-05-09T07:38:21.972157+00:00"
+    },
+    {
+      "id": "openai_blog-https___openai_com_index_gpt-5-5-with-trusted-access-for-cyber-0",
+      "type": "news",
+      "content": "OpenAI 推出 GPT-5.5 及专门版 GPT-5.5-Cyber，扩展“可信网络安全访问”计划。该计划旨在帮助经过验证的安全防御者加速漏洞研究、保护关键基础设施，而非面向攻击者开放。",
+      "highlight": "帮助经过验证的安全防御者加速漏洞研究",
+      "author": "OpenAI Blog",
+      "source_name": "OpenAI Blog",
+      "source_url": "https://openai.com/index/gpt-5-5-with-trusted-access-for-cyber",
+      "category": "tech",
+      "tags": [
+        "OpenAI",
+        "网络安全",
+        "GPT-5.5",
+        "可信访问"
+      ],
+      "published_at": "2026-05-07T13:00:00+00:00",
+      "created_at": "2026-05-09T07:38:24.308580+00:00"
+    },
+    {
+      "id": "openai_blog-https___openai_com_index_parloa-0",
+      "type": "insight",
+      "content": "Parloa 利用 OpenAI 模型构建可扩展的语音驱动 AI 客服代理，让企业能够设计、模拟并部署可靠的实时交互。其核心价值在于将大语言模型的能力转化为消费者愿意与之对话的服务体验，而非传统的菜单式 IVR 系统。",
+      "highlight": "将大语言模型转化为消费者愿意与之对话的服务体验",
+      "author": "OpenAI Blog",
+      "source_name": "OpenAI Blog",
+      "source_url": "https://openai.com/index/parloa",
+      "category": "tech",
+      "tags": [
+        "AI客服",
+        "语音交互",
+        "OpenAI",
+        "企业服务"
+      ],
+      "published_at": "2026-05-07T11:00:00+00:00",
+      "created_at": "2026-05-09T07:38:26.693978+00:00"
+    },
+    {
+      "id": "openai_blog-https___openai_com_index_advancing-voice-intelligence-with-new-model",
+      "type": "news",
+      "content": "OpenAI 在 API 中推出了新的实时语音模型，这些模型能够进行推理、翻译和转录语音，旨在支持更自然、更智能的语音交互体验。",
+      "highlight": "新的实时语音模型支持推理、翻译和转录",
+      "author": "OpenAI Blog",
+      "source_name": "OpenAI Blog",
+      "source_url": "https://openai.com/index/advancing-voice-intelligence-with-new-models-in-the-api",
+      "category": "tech",
+      "tags": [
+        "OpenAI",
+        "语音模型",
+        "API",
+        "实时交互"
+      ],
+      "published_at": "2026-05-07T10:00:00+00:00",
+      "created_at": "2026-05-09T07:38:28.755597+00:00"
+    },
     {
       "id": "hacker_news-https___www_stripes_com_opinion_2026-04-23_stripes-former-ombudsman-",
       "type": "news",
@@ -1263,6 +1569,598 @@
       ],
       "published_at": "2025-01-06T01:37:29+00:00",
       "created_at": "2026-05-06T08:49:39.475429+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_gpt-4o-0",
+      "type": "insight",
+      "content": "Sam Altman 指出，OpenAI 最初的构想是自己创造 AI 并为世界带来各种好处，但现在看来，更可能的情况是 OpenAI 创造 AI，然后由其他人利用它去创造各种令人惊叹的事物，让所有人共同受益。这意味着 AI 的价值释放将依赖于广泛的生态系统和第三方应用，而非单一公司的垂直整合。",
+      "highlight": "我们创造 AI，然后其他人用它创造令人惊叹的事物",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/gpt-4o",
+      "category": "blog",
+      "tags": [
+        "AI生态",
+        "OpenAI",
+        "技术愿景"
+      ],
+      "published_at": "2024-05-13T17:39:38+00:00",
+      "created_at": "2026-05-09T07:38:32.935397+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_gpt-4o-1",
+      "type": "insight",
+      "content": "Altman 认为 GPT-4o 的新语音和视频模式是迄今为止最好用的计算机界面。他指出，达到人类级别的响应速度和表现力是一个重大突破——原本与计算机对话从未真正感觉自然，现在做到了。这种体验“感觉就像电影里的 AI”，且“快、聪明、有趣、自然、有帮助”。",
+      "highlight": "达到人类级别的响应速度和表现力是一个重大突破",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/gpt-4o",
+      "category": "blog",
+      "tags": [
+        "人机交互",
+        "语音界面",
+        "GPT-4o"
+      ],
+      "published_at": "2024-05-13T17:39:38+00:00",
+      "created_at": "2026-05-09T07:38:32.935397+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_what-i-wish-someone-had-told-me-0",
+      "type": "insight",
+      "content": "做真正重要且困难的事情，比做不重要且容易的事情更容易——大胆的想法能激励团队。把资源集中在少数几个有高度信心的赌注上，这说起来容易，但显然很难做到。你可以删除的比你以为的更多。",
+      "highlight": "做真正重要且困难的事情，比做不重要且容易的事情更容易",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/what-i-wish-someone-had-told-me",
+      "category": "blog",
+      "tags": [
+        "创业",
+        "团队管理",
+        "优先级"
+      ],
+      "published_at": "2023-12-21T22:44:25+00:00",
+      "created_at": "2026-05-09T07:38:36.854702+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_what-i-wish-someone-had-told-me-1",
+      "type": "insight",
+      "content": "灵感是易逝的，生命过得很快。不作为是一种尤为阴险的风险。计划应以十年为单位衡量，执行应以周为单位衡量。快速迭代可以弥补很多错误——如果你迭代得快，犯错通常是可以接受的。",
+      "highlight": "不作为是一种尤为阴险的风险",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/what-i-wish-someone-had-told-me",
+      "category": "blog",
+      "tags": [
+        "行动力",
+        "长期主义",
+        "迭代"
+      ],
+      "published_at": "2023-12-21T22:44:25+00:00",
+      "created_at": "2026-05-09T07:38:36.854702+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_helion-needs-you-0",
+      "type": "insight",
+      "content": "Helion 的目标是制造清洁、连续、每千瓦时仅 1 美分的能源，并在十年内生产足够多的发电厂来满足当前地球的全部电力需求。如果实现，这将彻底改变世界——廉价的能源将提升所有人的生活质量，并使得高效捕获碳成为可能。",
+      "highlight": "每千瓦时1美分的清洁能源",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/helion-needs-you",
+      "category": "blog",
+      "tags": [
+        "能源",
+        "核聚变",
+        "环境"
+      ],
+      "published_at": "2022-07-13T15:47:32+00:00",
+      "created_at": "2026-05-09T07:38:40.906191+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_helion-needs-you-1",
+      "type": "insight",
+      "content": "Sam Altman 指出，Helion 过去八年的科学突破虽然惊人且必要，但不足以快速实现新的能源经济。公司现在需要解决工程制造、供应链、电网和政府协作等实际问题，而成功的关键在于加入团队的人才质量。",
+      "highlight": "科学突破只是起点，工程与人才才是关键",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/helion-needs-you",
+      "category": "blog",
+      "tags": [
+        "创业",
+        "人才",
+        "工程",
+        "能源"
+      ],
+      "published_at": "2022-07-13T15:47:32+00:00",
+      "created_at": "2026-05-09T07:38:40.906191+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_dall-star-e-2-0",
+      "type": "insight",
+      "content": "Sam Altman 提出，AI 对劳动力市场的影响顺序可能与十年前的主流预测完全相反：不是先影响体力劳动，再影响认知劳动，最后才可能触及创造性工作，而是恰恰相反——创造性工作将最先被影响。DALL·E 2 是一个早期例证：它无法替代程序员完成完整程序（Copilot 只是辅助工具），但已经能生成“完整的作品”，直接冲击插画师和艺术家的创作空间。Altman 诚实承认，尽管 AI 会创造新岗位并让许多现有工作变得更好，但某些岗位将逐渐失去价值——这并非灾难，而是技术演进的一贯规律。",
+      "highlight": "AI 对劳动力市场的影响顺序可能与十年前的主流预测完全相反",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/dall-star-e-2",
+      "category": "blog",
+      "tags": [
+        "AI",
+        "劳动力市场",
+        "创造性工作",
+        "Sam Altman"
+      ],
+      "published_at": "2022-04-06T18:15:13+00:00",
+      "created_at": "2026-05-09T07:38:47.258160+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_dall-star-e-2-1",
+      "type": "insight",
+      "content": "Altman 将 DALL·E 2 视为一种新计算接口趋势的代表：用自然语言或上下文线索告诉计算机你想要什么，然后计算机执行。这一趋势已在代码生成（Copilot）和图像生成（DALL·E）上显现，未来将扩展到更复杂的任务——最终可能出现一个像人类一样通过自然语言接收指令的“AI 办公员”。他认为，在这种世界里，限制我们能力的将不再是特定技能，而是好想法的数量。",
+      "highlight": "限制我们能力的将不再是特定技能，而是好想法的数量",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/dall-star-e-2",
+      "category": "blog",
+      "tags": [
+        "AI",
+        "人机交互",
+        "自然语言",
+        "未来趋势"
+      ],
+      "published_at": "2022-04-06T18:15:13+00:00",
+      "created_at": "2026-05-09T07:38:47.258160+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_helion-0",
+      "type": "insight",
+      "content": "Sam Altman 认为，Helion 是迄今为止他见过的最有前景的聚变方案。与其它聚变项目相比，Helion 只用了极少的资金，却以创业公司的文化建造了一台能发电的发电机。其长期目标是实现每千瓦时 1 美分的电价。如果成功，廉价的能源将不仅解决气候危机，还会从根本上降低许多其他事物的成本，从而显著提升很多人的生活质量。",
+      "highlight": "长期目标：每千瓦时 1 美分",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/helion",
+      "category": "blog",
+      "tags": [
+        "Helion",
+        "核聚变",
+        "清洁能源",
+        "Sam Altman"
+      ],
+      "published_at": "2021-11-05T13:39:16+00:00",
+      "created_at": "2026-05-09T07:38:51.775104+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_helion-1",
+      "type": "quote",
+      "content": "“If this all works as we hope, we may have a path out of the climate crisis. Even though there are a lot of emissions that don’t come from electrical generation, we’d be able to use abundant energy to capture carbon and other greenhouses gases.”",
+      "highlight": "a path out of the climate crisis",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/helion",
+      "category": "blog",
+      "tags": [
+        "气候危机",
+        "能源",
+        "碳捕捉"
+      ],
+      "published_at": "2021-11-05T13:39:16+00:00",
+      "created_at": "2026-05-09T07:38:51.775104+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_the-strength-of-being-misunderstood-0",
+      "type": "insight",
+      "content": "Sam Altman 提出一个关于“在意他人看法”的锐利框架：关键不在于是否在意，而在于选择在意谁，以及选择在意的时间尺度。最顶尖的人往往极其在意别人的看法，甚至会保留黑粉的截图，但他们以极长的时间线来衡量——只要历史书最终写对了，他们乐于让报纸写错。用短期低地位换取长期高地位，是大多数人做不到的。只要你最终是对的，被大多数人误解不是弱点，而是力量——你和一小群叛逆者因此获得了解决重要问题的空间。",
+      "highlight": "只要你最终是对的，被大多数人误解不是弱点，而是力量。",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/the-strength-of-being-misunderstood",
+      "category": "blog",
+      "tags": [
+        "认知框架",
+        "长期主义",
+        "反共识",
+        "Sam Altman"
+      ],
+      "published_at": "2020-12-01T18:56:39+00:00",
+      "created_at": "2026-05-09T07:38:57.607104+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_pg-and-jessica-0",
+      "type": "insight",
+      "content": "YC的成功秘诀并非某种可复制的魔法或网络效应，而是完全依赖于Paul Graham和Jessica Livingston这两个人。他们敢于对无名之辈下注，比任何人都更相信他们；他们建立强大的社区规范，坚决对抗对YC创始人的不良行为；他们信任自己的信念，愿意按自己的方式行事，不惜被现有权力结构所厌恶。最重要的是，他们构建了一个生态系统——这需要不贪婪，让其他人从生态中赚到的钱比YC自己还多。15年来，没有任何人能够接近复制这一成就。",
+      "highlight": "YC的成功秘诀并非某种可复制的魔法或网络效应，而是完全依赖于Paul Graham和Jessica Livingston这两个人。",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/pg-and-jessica",
+      "category": "blog",
+      "tags": [
+        "YC",
+        "创业孵化",
+        "Paul Graham",
+        "Jessica Livingston",
+        "生态系统"
+      ],
+      "published_at": "2020-09-25T14:45:50+00:00",
+      "created_at": "2026-05-09T07:39:06.161609+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_pg-and-jessica-1",
+      "type": "quote",
+      "content": "The entire secret to YC getting going was PG and Jessica—there was no other magic trick. A few times a year, I end up in a conversation at a party where someone tells a story about how much PG changed their life—people speak with more gratitude than they do towards pretty much anyone else.",
+      "highlight": "The entire secret to YC getting going was PG and Jessica—there was no other magic trick.",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/pg-and-jessica",
+      "category": "blog",
+      "tags": [
+        "YC",
+        "Paul Graham",
+        "Jessica Livingston",
+        "创业"
+      ],
+      "published_at": "2020-09-25T14:45:50+00:00",
+      "created_at": "2026-05-09T07:39:06.161609+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_researchers-and-founders-0",
+      "type": "insight",
+      "content": "顶级研究者与创始人之间最惊人的相似之处，是他们对“汉明问题”的持续反思：'what are the most important problems in your field, and why aren’t you working on them?' 大多数人从未认真思考过这个问题，而最优秀的人不仅思考得最多，还拥有最好的“问题品味”——这是独立思考、预判未来与识别攻击点的综合能力。",
+      "highlight": "最好的‘问题品味’，是独立思考、预判未来与识别攻击点的综合能力",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/researchers-and-founders",
+      "category": "blog",
+      "tags": [
+        "问题选择",
+        "思维方式",
+        "汉明问题"
+      ],
+      "published_at": "2020-06-19T17:39:12+00:00",
+      "created_at": "2026-05-09T07:39:11.114760+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_researchers-and-founders-1",
+      "type": "insight",
+      "content": "Sam Altman 观察到，顶级人才在两个看似矛盾的维度上同时做到极致：既有对当下下一步的激光般专注，又持有长期愿景。大多数人只拥有其中一项。此外，他们对行动有天然偏向，且能诚实、清醒地判断什么有效、什么无效——令人惊讶的是，很多人明明看到某事有效，却不会继续做下去。",
+      "highlight": "对行动有天然偏向，且能诚实、清醒地判断什么有效、什么无效",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/researchers-and-founders",
+      "category": "blog",
+      "tags": [
+        "行动力",
+        "长期主义",
+        "反馈循环"
+      ],
+      "published_at": "2020-06-19T17:39:12+00:00",
+      "created_at": "2026-05-09T07:39:11.114760+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_project-covalence-0",
+      "type": "insight",
+      "content": "Sam Altman 认为，在 COVID-19 危机中，科学是唯一的出路，而临床试验是最大的瓶颈之一。传统的临床试验耗时长、成本高达数千万至数亿美元，因此大幅改进临床试验流程是加速摆脱危机的高杠杆策略。Project Covalence 通过与 TrialSpark 及 Mark Fishman 博士合作，旨在为 COVID-19 项目提供前所未有的临床试验支持，包括社区或居家试验以减少医院负担，并整合远程数据采集、远程医疗、生物统计及家庭样本采集等工具。",
+      "highlight": "科学是唯一出路，改进临床试验是最高杠杆的加速策略",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/project-covalence",
+      "category": "blog",
+      "tags": [
+        "COVID-19",
+        "临床试验",
+        "Sam Altman",
+        "医疗创新"
+      ],
+      "published_at": "2020-06-16T17:08:44+00:00",
+      "created_at": "2026-05-09T07:39:14.572239+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_idea-generation-0",
+      "type": "insight",
+      "content": "Sam Altman 认为，最好的创业想法是脆弱的——大多数人甚至不会开始谈论它们，因为它们听起来很傻。因此，你需要周围有这样的人：他们不会因为你提出一个糟糕的想法而让你感到愚蠢，而且他们自己也绝不会因此感到愚蠢。远离那些厌倦世界、贬低你雄心的人。不幸的是，这就是世界的大部分。但他们紧握过去，而你想活在未来。",
+      "highlight": "最好的创业想法是脆弱的",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/idea-generation",
+      "category": "blog",
+      "tags": [
+        "创业",
+        "想法",
+        "环境",
+        "心态"
+      ],
+      "published_at": "2020-05-28T19:12:40+00:00",
+      "created_at": "2026-05-09T07:39:19.166678+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_idea-generation-1",
+      "type": "insight",
+      "content": "判断一个想法是否值得追求，可以问自己两个问题：第一，「如果它成功了，它能变得很大吗？」——大多数生意在规模化时不会产生有价值的累积优势，而成功的初创公司往往具备这种特性。第二，你能清楚说出为什么大多数人认为这是个坏主意，但你理解它好在哪里吗？通过这个测试的想法，往往更有潜力。",
+      "highlight": "你能说出为什么大多数人认为它坏，但你懂它好在哪吗",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/idea-generation",
+      "category": "blog",
+      "tags": [
+        "创业",
+        "想法评估",
+        "判断标准"
+      ],
+      "published_at": "2020-05-28T19:12:40+00:00",
+      "created_at": "2026-05-09T07:39:19.166678+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_please-fund-more-science-0",
+      "type": "insight",
+      "content": "科学家能带领我们走出疫情，他们需要的是资金和连接。投资者和捐赠者应当将部分资本转向应对大流行的科学努力（以及未来的大流行）。学习曲线很快，有许多专家愿意帮助做尽职调查。做一些可能有用的事情感觉很好，尝试全新的事物很有趣，而且会让你变得更加乐观。",
+      "highlight": "科学家能带领我们走出疫情，他们需要的是资金和连接。",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/please-fund-more-science",
+      "category": "blog",
+      "tags": [
+        "科学资助",
+        "疫情应对",
+        "创新精神",
+        "Sam Altman"
+      ],
+      "published_at": "2020-03-30T17:46:36+00:00",
+      "created_at": "2026-05-09T07:39:23.198189+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_please-fund-more-science-1",
+      "type": "quote",
+      "content": "“Scientists can get us out of this. What they need are money and connections.”",
+      "highlight": "Scientists can get us out of this. What they need are money and connections.",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/please-fund-more-science",
+      "category": "blog",
+      "tags": [
+        "金句",
+        "科学",
+        "投资"
+      ],
+      "published_at": "2020-03-30T17:46:36+00:00",
+      "created_at": "2026-05-09T07:39:23.198189+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_funding-for-covid-19-projects-0",
+      "type": "insight",
+      "content": "Sam Altman 认为，应对 COVID-19 的关键瓶颈已从检测能力转向物资生产与药物研发。他特别指出，大规模生产呼吸机、口罩和防护服本质上是工程问题而非科学问题，这意味着通过创造性地改造现有生产线就能快速解决，无需等待新的科学突破。",
+      "highlight": "大规模生产呼吸机、口罩和防护服本质上是工程问题而非科学问题",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/funding-for-covid-19-projects",
+      "category": "blog",
+      "tags": [
+        "COVID-19",
+        "创业投资",
+        "工程思维"
+      ],
+      "published_at": "2020-03-15T16:31:23+00:00",
+      "created_at": "2026-05-09T07:39:27.518535+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_funding-for-covid-19-projects-1",
+      "type": "insight",
+      "content": "在抗疫投资方向上，Sam Altman 明确排除了大型药企已在做的事情，转而关注三个空白领域：筛选现有药物的有效性、探索非传统的疫苗研发路径、以及大公司不太会涉足的新型疗法。这种'避开巨头赛道'的投资逻辑，体现了创业投资的典型策略——在巨头忽视的缝隙中寻找突破。",
+      "highlight": "在巨头忽视的缝隙中寻找突破",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/funding-for-covid-19-projects",
+      "category": "blog",
+      "tags": [
+        "创业投资",
+        "药物研发",
+        "策略思维"
+      ],
+      "published_at": "2020-03-15T16:31:23+00:00",
+      "created_at": "2026-05-09T07:39:27.518535+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_the-virus-0",
+      "type": "insight",
+      "content": "Covid-19 很糟糕，但只是一次热身。Sam Altman 认为，这不太可能是我们有生之年遇到的最严重的新流行病（无论是人为还是自然）。我们需要为下一次做好准备，以更好的方式应对。",
+      "highlight": "Covid-19 is bad, but only a warm-up",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/the-virus",
+      "category": "blog",
+      "tags": [
+        "疫情",
+        "未来预警",
+        "Sam Altman"
+      ],
+      "published_at": "2020-03-07T18:58:55+00:00",
+      "created_at": "2026-05-09T07:39:31.192477+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_the-virus-1",
+      "type": "insight",
+      "content": "经济破坏可能仍被低估。Altman 指出，美国国债收益率的近期暴跌不能仅用 Covid-19 解释，而是复杂系统中连锁效应的一个提醒——我们的系统比想象中更脆弱。",
+      "highlight": "我们的系统比想象中更脆弱",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/the-virus",
+      "category": "blog",
+      "tags": [
+        "经济",
+        "系统性风险",
+        "疫情冲击"
+      ],
+      "published_at": "2020-03-07T18:58:55+00:00",
+      "created_at": "2026-05-09T07:39:31.192477+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_hard-startups-0",
+      "type": "insight",
+      "content": "初创公司最反直觉的秘密是：做困难的事往往比做容易的事更容易成功。容易的初创公司容易启动但难以成功，因为人才是最稀缺的资源，而有才华的人大多希望从事有意义的工作。困难的初创公司则是一种“顺风”——当人们看到你致力于解决重要问题时，会主动在招聘、建议、合作、融资等方面帮助你。",
+      "highlight": "做困难的事往往比做容易的事更容易成功",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/hard-startups",
+      "category": "blog",
+      "tags": [
+        "创业",
+        "战略选择",
+        "人才吸引"
+      ],
+      "published_at": "2020-02-26T18:28:47+00:00",
+      "created_at": "2026-05-09T07:39:36.339588+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_hard-startups-1",
+      "type": "quote",
+      "content": "“Few recruiting messages are as powerful (when true) as ‘the world needs this, it won’t happen any time soon if we don’t do it, and we are much less likely to succeed if you don’t join.’” 对于招聘而言，很少有信息比“世界需要这件事，如果我们不做，短期内不会有人去做，而你不加入我们成功的概率会大大降低”更有力量——前提是这些话是真的。",
+      "highlight": "世界需要这件事，如果你不加入我们很难成功",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/hard-startups",
+      "category": "blog",
+      "tags": [
+        "招聘",
+        "使命驱动",
+        "说服力"
+      ],
+      "published_at": "2020-02-26T18:28:47+00:00",
+      "created_at": "2026-05-09T07:39:36.339588+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_how-to-invest-in-startups-0",
+      "type": "insight",
+      "content": "Sam Altman 认为，识别未来伟大创始人的关键在于观察其进步速度而非当前绝对能力。他建议在三个月内与创始人会面三次，若每次都能察觉到明显提升，就值得关注。他自问的核心问题是：是否愿意为此人工作？能否想象他们主导整个行业？他寻找兼具'拼劲'与'令人生畏'特质的创始人——这种组合比听起来罕见得多。此外，他几乎从未在那些不快速回复重要邮件的创始人身上赚到钱。",
+      "highlight": "进步速度比当前能力更重要",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/how-to-invest-in-startups",
+      "category": "blog",
+      "tags": [
+        "创始人判断",
+        "投资决策",
+        "Sam Altman"
+      ],
+      "published_at": "2020-01-13T16:41:14+00:00",
+      "created_at": "2026-05-09T07:39:42.624611+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_how-to-invest-in-startups-1",
+      "type": "insight",
+      "content": "关于市场选择，Altman 指出大多数投资者过度关注市场的当前规模，而忽略了十年后的增长潜力，这恰恰是机会所在。最好的公司往往有勇气领先市场一两年，并能区分真趋势与假趋势：真趋势的标志是，即便用户数量不多，但现有用户深度使用并热爱它——就像初代 iPhone 虽被嘲笑用户少，但拥有者无不为之狂热。他建议只投资那些成功后有潜力成为百亿美元公司的机会（至少具备快速增长的市场和某种定价能力），因为幂律法则决定了失败和小成功无关紧要，只有巨大回报才真正重要。",
+      "highlight": "关注市场十年后的规模而非当前规模",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/how-to-invest-in-startups",
+      "category": "blog",
+      "tags": [
+        "市场判断",
+        "幂律法则",
+        "投资策略"
+      ],
+      "published_at": "2020-01-13T16:41:14+00:00",
+      "created_at": "2026-05-09T07:39:42.624611+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_how-to-be-successful-0",
+      "type": "insight",
+      "content": "复利是魔法，不仅适用于财富，也适用于个人成长。你应该追求一条不断向上、向右延伸的指数曲线型人生，而不是线性职业。选择一份具有复利效应的职业，让每单位工作产出随经验积累而指数级增长。避免那些做了两年和二十年的人效率差不多的岗位。在几乎所有行业都不愿真正长期思考的世界里，市场会重赏那些愿意这么做的人。相信指数，保持耐心，然后享受惊喜。",
+      "highlight": "选择一份具有复利效应的职业，让每单位工作产出随经验积累而指数级增长",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/how-to-be-successful",
+      "category": "blog",
+      "tags": [
+        "长期主义",
+        "复利思维",
+        "职业发展"
+      ],
+      "published_at": "2019-01-24T21:01:07+00:00",
+      "created_at": "2026-05-09T07:39:56.232981+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_how-to-be-successful-1",
+      "type": "quote",
+      "content": "“Self-belief must be balanced with self-awareness. I used to hate criticism of any sort and actively avoided it. Now I try to always listen to it with the assumption that it’s true, and then decide if I want to act on it or not. Truth-seeking is hard and often painful, but it is what separates self-belief from self-delusion.”",
+      "highlight": "Truth-seeking is what separates self-belief from self-delusion",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/how-to-be-successful",
+      "category": "blog",
+      "tags": [
+        "自我认知",
+        "批评",
+        "真相追寻"
+      ],
+      "published_at": "2019-01-24T21:01:07+00:00",
+      "created_at": "2026-05-09T07:39:56.232981+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_reinforcement-learning-progress-0",
+      "type": "insight",
+      "content": "深度强化学习的关键突破在于：只要拥有足够的计算规模和能够捕捉问题本质的模拟环境，它就能解决极其复杂的问题。OpenAI 使用 PPO 算法训练的 Dota 智能体无需人类游戏数据，仅通过自我对抗就能进化，且两周前的模型对当前版本的胜率仅 5-10%。这预示着强化学习将成为通往通用智能的重要路径。",
+      "highlight": "强化学习将成为通往通用智能的重要路径",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/reinforcement-learning-progress",
+      "category": "blog",
+      "tags": [
+        "强化学习",
+        "AI",
+        "OpenAI",
+        "通用智能"
+      ],
+      "published_at": "2018-06-25T16:10:37+00:00",
+      "created_at": "2026-05-09T07:40:01.262484+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_reinforcement-learning-progress-1",
+      "type": "quote",
+      "content": "Sam Altman 将 Dota 视为 AI 对抗现实世界复杂决策的最佳模拟场：“This is the game that to me feels closest to the real world and complex decision making (combining strategy, tactics, coordinating, and real-time action) of any game AI had made real progress against so far.”",
+      "highlight": "closest to the real world and complex decision making",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/reinforcement-learning-progress",
+      "category": "blog",
+      "tags": [
+        "Sam Altman",
+        "Dota",
+        "复杂决策",
+        "AI模拟"
+      ],
+      "published_at": "2018-06-25T16:10:37+00:00",
+      "created_at": "2026-05-09T07:40:01.262484+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_us-digital-currency-0",
+      "type": "insight",
+      "content": "Sam Altman 认为，尽管加密货币在某种程度上已经不可逆转（至少作为价值储存手段），但主导性的加密货币可能尚未诞生——就像 Google 在搜索引擎领域后来居上，Facebook 在社交网络大战看似尘埃落定后崛起一样。国家层面的加密货币面临真正的问题：伪匿名性、作为实际货币的功能不足以及可征税性。",
+      "highlight": "主导性的加密货币可能尚未诞生",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/us-digital-currency",
+      "category": "blog",
+      "tags": [
+        "加密货币",
+        "未来预测",
+        "技术演进"
+      ],
+      "published_at": "2018-05-10T17:07:07+00:00",
+      "created_at": "2026-05-09T07:40:06.391418+00:00"
+    },
+    {
+      "id": "sam_altman-https___blog_samaltman_com_us-digital-currency-1",
+      "type": "insight",
+      "content": "Altman 提出，美国政府不应试图阻止加密货币，而应创造自己的数字美元（USDC），将其作为第二法定货币，并均匀分配给每位公民（如每人获得两个代币：一个可立即交易，一个需持有10年）。政府可以内置税务系统，并限制仅允许已知钱包进行特定交易。关键在于平衡网络自治与政府干预——网络应主要掌控自身，政府不能随意增发货币。他认为，第一个这样做的超级大国将在全球货币体系中占据有利地位。",
+      "highlight": "第一个这样做的超级大国将在全球货币体系中占据有利地位",
+      "author": "Sam Altman's Blog",
+      "source_name": "Sam Altman's Blog",
+      "source_url": "https://blog.samaltman.com/us-digital-currency",
+      "category": "blog",
+      "tags": [
+        "数字货币",
+        "政府政策",
+        "USDC",
+        "金融创新"
+      ],
+      "published_at": "2018-05-10T17:07:07+00:00",
+      "created_at": "2026-05-09T07:40:06.391418+00:00"
     }
   ]
 }
