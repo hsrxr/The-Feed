@@ -1,0 +1,3 @@
+# Keep the single-file reader reproducible on Windows and Unix.
+prototype/* text eol=lf
+client/public/data/feed_items.json text eol=lf
