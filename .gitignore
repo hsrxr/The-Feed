@@ -13,6 +13,8 @@ build/
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*
+!.env.example
 
 # IDE and editor files
 .vscode/
@@ -104,6 +106,7 @@ temp/
 *.db
 *.sqlite
 *.sqlite3
+*.sqlite3-*
 
 # Webdev artifacts (checkpoint zips, migrations, etc.)
 .webdev/
