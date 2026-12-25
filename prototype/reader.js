@@ -63,6 +63,27 @@
     return svg;
   }
   function status(message){$("reading-status").textContent=message;}
+  const appearance=$("appearance");
+  function themeButton() {
+    const b=button("",()=>{
+      FeedTheme.refresh();
+      appearance.showModal();
+      appearance.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    },"appearance-button");
+    b.setAttribute("aria-label","阅读主题");
+    b.setAttribute("aria-haspopup","dialog");
+    b.setAttribute("aria-controls","appearance");
+    b.title="阅读主题";
+    return b;
+  }
+  document.querySelector(".brand").append(themeButton());
+  appearance.addEventListener("click",event=>{
+    const option=event.target.closest("[data-choice]");
+    if(option) FeedTheme.select(option.dataset.choice);
+    else if(event.target===appearance || event.target.closest(".close-theme")) appearance.close();
+  });
+  // Dialog keyboard actions must not turn pages or dismiss the article beneath it.
+  appearance.addEventListener("keydown",event=>event.stopPropagation());
   function empty(title,message) {
     const d=element("div","empty");
     d.append(element("h1","",title),element("p","",message));
@@ -110,14 +131,17 @@
     }
     if(!pop && history.state?.feedDetail) history.back();
   }
-  window.addEventListener("popstate",()=>closeArticle(true));
+  window.addEventListener("popstate",()=>{
+    if(appearance.open) appearance.close();
+    closeArticle(true);
+  });
   document.addEventListener("keydown",event=>{if(event.key==="Escape" && reader) closeArticle();});
   function detail(a) {
     const controls=element("div","controls");
     const back=button("",()=>closeArticle(),"back");
     back.setAttribute("aria-label","返回");
     back.append(icon("back"));
-    controls.append(back,element("span","",a.source),saveButton(a));
+    controls.append(back,element("span","",a.source),themeButton(),saveButton(a));
     const story=element("article","article");
     const h=element("h1","",previewCopy(a).title);
     h.tabIndex=-1;
@@ -155,7 +179,7 @@
       return;
     }
     document.body.dataset.screen="discover";
-    stream=mountStream({view,queue,element,button,icon,date,openArticle,saveButton,mark,status,remember});
+    stream=mountStream({view,queue,element,button,icon,date,openArticle,saveButton,themeButton,mark,status,remember});
   }
   function filters() {
     const strip=element("div","filters");

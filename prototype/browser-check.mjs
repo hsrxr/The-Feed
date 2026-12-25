@@ -22,7 +22,27 @@ const probe=() => {
     assert(!named("下一条") && !named("下一篇"), "no paging button");
     assert(document.documentElement.scrollWidth<=innerWidth, "deck fits phone width");
 
+    const theme = () => document.documentElement.dataset.theme;
+    assert(theme()==="dark", "default dark theme");
+    stream.scrollTop=stream.clientHeight;
+    const position=stream.scrollTop;
+    assert(position>0, "test theme away from first slide");
+    find(".stream-top .appearance-button").click();
+    const dialog=find("dialog#appearance");
+    assert(dialog?.open, "open appearance");
+    for (const choice of ["light","system","paper"]) {
+      const option=dialog.querySelector('[data-choice="'+choice+'"]');
+      option.click();
+      const effective=choice==="system" ? (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light") : choice;
+      assert(dialog.open && option.getAttribute("aria-pressed")==="true" && theme()===effective, "preview "+choice);
+    }
+    dialog.querySelector(".close-theme").click();
+    assert(!dialog.open && theme()==="paper" && localStorage.getItem("the-feed-theme-v1")==="paper", "paper theme saved");
+    assert(find('[data-mode="discover"][aria-pressed="true"]') && find("#stream")===stream &&
+      stream.scrollTop===position && stream.querySelectorAll(".slide h1")[1].textContent===captions[1], "theme preserves reading position");
+
     find('[data-mode="latest"]').click();
+    assert(find(".brand .appearance-button") && theme()==="paper", "theme on list");
     assert(document.querySelectorAll(".row").length>8, "snapshot list");
     named("科研").click();
     assert(document.querySelectorAll(".row").length>0, "research exists");
@@ -30,6 +50,7 @@ const probe=() => {
     find(".title").click();
     const title = find("#view .article h1").textContent;
     assert(find("#view .article .excerpt"), "reader detail");
+    assert(find(".controls .appearance-button") && theme()==="paper", "theme on detail");
     find(".controls .save").click();
     assert(find('.controls .save[aria-pressed="true"]'), "save toggle");
     find("#simulate").click();
@@ -52,4 +73,4 @@ writeFileSync(file,html.replace("</body>","<script>("+probe.toString()+")()</scr
 const result=spawnSync(edge,["--headless=new","--no-first-run","--disable-background-networking","--disable-extensions","--disable-gpu","--window-size=390,840","--user-data-dir="+join(folder,"profile"),"--dump-dom",pathToFileURL(file).href],{encoding:"utf8",timeout:30000,maxBuffer:5e6,windowsHide:true});
 const proof=result.stdout?.match(/data-browser-proof="([^"]+)"/)?.[1];
 if(proof!=="passed")throw new Error("Browser proof: "+(proof??result.error??result.stderr?.slice(0,1400)??result.status));
-console.log("Browser verified: discovery, category, detail, saving, staged updates and viewport.");
+console.log("Browser verified: discovery, themes, category, detail, saving, staged updates and viewport.");

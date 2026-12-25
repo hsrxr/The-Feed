@@ -1,7 +1,7 @@
 // A real scroll surface: the browser owns inertia, vertical paging and system gestures.
 // Only update chrome and retain a few nearby canvases while moving through the queue.
 window.mountStream = function mountStream({
-  view, queue, element: el, button, icon, date, openArticle, saveButton, mark, status, remember
+  view, queue, element: el, button, icon, date, openArticle, saveButton, themeButton, mark, status, remember
 }) {
   const {entries} = queue;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -15,7 +15,7 @@ window.mountStream = function mountStream({
   title.append(logo,el("span","","发现"));
   const counter = el("div","counter");
   const actions = el("div","stream-actions");
-  bar.append(title,counter,actions);
+  bar.append(title,counter,themeButton(),actions);
   const steps = el("div","steps");
   steps.setAttribute("role","group");
   steps.setAttribute("aria-label","本组进度");
