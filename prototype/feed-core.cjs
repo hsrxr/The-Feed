@@ -53,5 +53,102 @@ function nextBatch(rows, seen, rng=Math.random, limit=8) {
  return result;
 }
 function stageUpdate(rows,incoming,activeUrl){const known=new Set(rows.map(x=>x.url));return {additions:incoming.filter(x=>!known.has(x.url)&&(known.add(x.url),true)),activeUrl};}
-const api={categories,groupCards,latest,projectKey,nextBatch,stageUpdate};if(typeof module==="object")module.exports=api;else globalThis.FeedCore=api;
+// Keep the source intact for the detail page. These edits only shorten the preview.
+function previewCopy(row) {
+ const raw = String(row.excerpts[0] || "").trim();
+ let title=row.title.replace(/\s*约 \d+ (?:秒|分钟)完.*$/,"").trim() || row.title;
+ let body=raw;
+ // Directory parsers sometimes derive a clipped heading from an entire list row.
+ // Split only known separators, or an exact title that occurs twice at the start.
+ const prefix=title.replace(/(?:…|\.\.\.)$/,"").trimEnd();
+ if(prefix && raw.startsWith(prefix)) {
+  const dated=raw.slice(0,350).match(/^(.{3,220}?)\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?) \d{1,2}, 20\d\d(\s*·\s*\d+ min read)?(?:\s+|$)/);
+  const repeated=raw.slice(0,460).match(/^(.{6,220}?)\s+\1/u);
+  if(dated && (dated[2] || row.sourceId==="metr")) {
+   title=dated[1].trim();
+   body=raw.slice(dated[0].length);
+  } else if(row.sourceId==="claude-dev" && / \d+ minutes?$/.test(raw)) {
+   title=raw.replace(/ \d+ minutes?$/,"");
+   if(row.date) title=title.replace(/^[A-Z][a-z]{2} \d{1,2}, 20\d\d\s+/,"");
+   body="";
+  } else if(repeated) {
+   title=repeated[1];
+   body=raw.slice(repeated[0].length).trim();
+   if(/^（[^）]{1,200}）/.test(body)) body=body.replace(/^（[^）]+）\s*/,"");
+  } else if(raw.startsWith(title)) {
+   body=raw.slice(title.length).trim();
+  } else if(raw.length<=prefix.length+32) {
+   title=raw;
+   body="";
+  } else {
+   const sentence=raw.slice(0,95).match(/^(.{10,84}?[。？！])\s+/u);
+   if(sentence) {
+    title=sentence[1];
+    body=raw.slice(sentence[0].length);
+   } else body="";
+  }
+ } else {
+  title=title.replace(/\s+[A-Z][a-z]{2} \d{1,2}, 20\d\d\s+·\s+\d+ min read.*$/,"") || title;
+ }
+ if (/^(No excerpt provided|来自.{1,140}的公开目录，仅收录标题)/i.test(body)) body="";
+ body=body.replace(/\s+Read more\s*$/i,"").replace(/^arXiv:\S+\s+Announce Type: .*?Abstract:\s*/i,"")
+   .replace(/^(?:[A-Z][a-z]{2} \d{1,2}, 20\d\d\s+·\s+)?\d+ min read\s+/,"")
+   .replace(/^### Type of Change .*?### Problem Statement\s*/i,"")
+   .replace(/^### (?:Describe the bug|Summary|Problem Statement)\s+/i,"")
+   .replace(/\s+Comments URL: https?:\/\/news\.ycombinator\.com\/.+$/,"")
+   .replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,"$1").replace(/[\x60*#]{1,3}/g,"")
+   .replace(/\s+/g," ").trim();
+ return {title,body};
+}
+
+// The queue is independent of rendering. New arrivals become candidates for the
+// next group, and preloading a neighbour never records it as read.
+function makeQueue(rows, seen, snapshot, rng=Math.random) {
+ const groups=[], entries=[], reserved=new Set();
+ let pool=rows;
+ function append(group) {
+  if (!group.length) return;
+  const number=groups.length;
+  groups.push(group);
+  group.forEach((row,offset)=>{
+   reserved.add(row.url);
+   entries.push({row,number,offset,size:group.length});
+  });
+ }
+ const byUrl=new Map(pool.map(item=>[item.url,item]));
+ if (Array.isArray(snapshot?.groups)) {
+  for (const links of snapshot.groups.slice(0,3)) {
+   if (!Array.isArray(links)) continue;
+   const clean = [...new Set(links)].slice(0,8).filter(url=>!reserved.has(url) && byUrl.has(url));
+   append(clean.map(url=>byUrl.get(url)));
+  }
+ }
+ let position=Math.max(0,entries.findIndex(e=>e.row.url===snapshot?.current));
+ function extend() {
+  const excluded=new Set([...seen,...reserved]);
+  // Start with a readable excerpt when possible. A directory entry can wait.
+  const group=nextBatch(pool,excluded,rng);
+  if(!entries.length && group.length) {
+   const good=group.findIndex(row=>previewCopy(row).body.length>=50 && row.title.length<=80);
+   if(good>0) group.unshift(...group.splice(good,1));
+  } else if (entries.length && group.length>1 && projectKey(group[0])===projectKey(entries.at(-1).row)) {
+   const different=group.findIndex(row=>projectKey(row)!==projectKey(entries.at(-1).row));
+   if(different>0) group.unshift(...group.splice(different,1));
+  }
+  append(group);
+ }
+ function prepare(i) {
+  if(!entries.length || i>=entries.length-2) extend();
+ }
+ function snapshotAt(i) {
+  const current=entries[i];
+  if (!current) return null;
+  const start=Math.max(0,current.number-1);
+  return {current:current.row.url,groups:groups.slice(start,start+3).map(g=>g.map(row=>row.url))};
+ }
+ prepare(position);
+ return {entries,position,prepare,snapshotAt,update(rows){pool=rows;}};
+}
+
+const api={previewCopy,makeQueue,categories,groupCards,latest,projectKey,nextBatch,stageUpdate};if(typeof module==="object")module.exports=api;else globalThis.FeedCore=api;
 })();

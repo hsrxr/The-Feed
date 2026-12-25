@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import engine from "./feed-core.cjs";
-const { groupCards, latest, nextBatch, stageUpdate } = engine;
+const { groupCards, latest, nextBatch, stageUpdate, makeQueue, previewCopy } = engine;
 const card=(id, category="tech", published_at="2026-12-01", source_url="https://example.com/"+id)=>({id,category,published_at,source_url,source_name:"Test",highlight:id,content:"摘要 "+id});
 test("deduplicates canonical links while preserving distinct excerpts; drops unsafe links",()=>{
   const result=groupCards([card("a","tech","2026-12-01","https://example.com/a?utm_source=x"),card("b","tech","2026-12-01","https://example.com/a#x"),card("bad","tech","2026-12-01","javascript:alert(1)")]);
@@ -40,4 +40,97 @@ test("small sources get a first turn and non-GitHub feeds cannot fill a batch", 
   assert.equal(picked.length,5);
   assert.ok(picked.slice(1,4).every(x=>x.sourceId.startsWith("small")));
   assert.equal(new Set(picked.map(x=>x.url)).size,5);
+});
+
+const stories = n => groupCards(Array.from({ length:n }, (_,i) => card("story-"+i)));
+const urls = entries => entries.map(e => e.row.url);
+const first = () => 0;
+
+test("swiping past eight keeps the previous group and preloads without marking anything read", () => {
+  const rows = stories(19), seen = new Set([rows[0].url]);
+  const queue = makeQueue(rows, seen, null, first);
+  assert.equal(queue.entries.length, 8);
+  const initial = urls(queue.entries);
+  queue.prepare(6);
+  queue.prepare(7);
+  assert.equal(queue.entries.length, 16);
+  assert.deepEqual(urls(queue.entries.slice(0,8)), initial);
+  assert.deepEqual(queue.entries.slice(7,9).map(e => [e.number,e.offset,e.size]), [[0,7,8],[1,0,8]]);
+  assert.deepEqual([...seen], [rows[0].url]);
+  queue.prepare(14);
+  queue.prepare(17);
+  assert.deepEqual(new Set(urls(queue.entries)), new Set(rows.slice(1).map(r => r.url)));
+  assert.equal(queue.entries.length, 18);
+  assert.equal(queue.entries.at(-1).size, 2);
+});
+
+test("a refresh affects future groups only and respects both reserved and newly read URLs", () => {
+  const rows = stories(10), seen = new Set();
+  const queue = makeQueue(rows, seen, null, first);
+  const before = queue.snapshotAt(4);
+  const [incoming] = groupCards([card("incoming")]);
+  seen.add(rows[8].url);
+  queue.update([incoming, ...rows, incoming]);
+  assert.deepEqual(queue.snapshotAt(4), before);
+  queue.prepare(7);
+  assert.deepEqual(urls(queue.entries.slice(0,8)), before.groups[0]);
+  assert.deepEqual(urls(queue.entries.slice(8)), [incoming.url, rows[9].url]);
+  assert.equal(queue.entries[4].row.url, before.current);
+});
+
+test("restoring by URL survives reordered input, even for an already-read current article", () => {
+  const rows = stories(24);
+  const queue = makeQueue(rows, new Set(), null, first);
+  queue.prepare(6);
+  queue.prepare(14);
+  const snapshot = queue.snapshotAt(10);
+  const restored = makeQueue([...rows].reverse(), new Set([snapshot.current]), snapshot, first);
+  assert.equal(restored.position, 10);
+  assert.deepEqual(restored.snapshotAt(restored.position), snapshot);
+  const partial = makeQueue(rows, new Set(), {
+    current:rows[2].url,
+    groups:[[rows[0].url, rows[0].url, "https://example.com/removed"], [rows[0].url, rows[2].url]]
+  }, first);
+  assert.equal(partial.entries[partial.position].row.url, rows[2].url);
+  assert.equal(new Set(urls(partial.entries)).size, partial.entries.length);
+  assert.ok(!urls(partial.entries).includes("https://example.com/removed"));
+});
+
+test("empty and exhausted queues stay empty until fresh articles arrive, short groups never wrap", () => {
+  const rows = stories(2), seen = new Set(rows.map(r => r.url));
+  for (const pool of [[], rows]) {
+    const queue = makeQueue(pool, seen, null, first);
+    assert.deepEqual(queue.entries, []);
+    assert.equal(queue.snapshotAt(0), null);
+    queue.update(stories(3));
+    queue.prepare(0);
+    queue.prepare(0);
+    assert.equal(queue.entries.length, 1);
+    assert.equal(queue.entries[0].size, 1);
+    assert.equal(queue.entries[0].row.title, "story-2");
+  }
+});
+
+test("the discovery preview hides repeated titles and feed boilerplate without changing the detail", () => {
+  const story = {title:"My paper",excerpts:["My paper arXiv:2501.12345 Announce Type: new Abstract: A **new** [model](https://example.org)."]};
+  const original = story.excerpts[0];
+  assert.deepEqual(previewCopy(story), {title:"My paper",body:"A new model."});
+  assert.equal(story.excerpts[0], original);
+  for (const text of ["Title", "No excerpt provided", "来自测试的公开目录，仅收录标题"]) {
+    assert.equal(previewCopy({title:"Title",excerpts:[text]}).body,"");
+  }
+  assert.deepEqual(previewCopy({title:"Title Dec 20, 2026 · 7 min read",excerpts:["Title Dec 20, 2026 · 7 min read Short summary."]}),
+    {title:"Title", body:"Short summary."});
+});
+
+test("clipped directory headlines split on dates or a repeated heading", () => {
+  assert.deepEqual(previewCopy({sourceId:"metr",title:"New evals November 1, 2026 The…",
+    excerpts:["New evals November 1, 2026 The authors report initial results. Read more"]}),
+    {title:"New evals",body:"The authors report initial results."});
+  assert.deepEqual(previewCopy({title:"开放源代码技术论坛 开放源代码技术论坛…",
+    excerpts:["开放源代码技术论坛 开放源代码技术论坛 将在本周举行。"]}),
+    {title:"开放源代码技术论坛",body:"将在本周举行。"});
+  assert.deepEqual(previewCopy({title:"New recipes for inference serv…",
+    excerpts:["New recipes for inference servers Dec 20, 2026 · 7 min read Learn how to schedule a batch."]}),
+    {title:"New recipes for inference servers",body:"Learn how to schedule a batch."});
 });

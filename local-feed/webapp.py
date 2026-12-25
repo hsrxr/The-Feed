@@ -50,15 +50,14 @@ def make_index():
     template = (PROTOTYPE / "template.html").read_text(encoding="utf8")
     return template.replace(
         "<!--STYLE-->",
-        '<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#f7f3e9"><style>'
+        '<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><style>'
         + (PROTOTYPE / "reader.css").read_text(encoding="utf8")
         + "</style>",
     ).replace(
         "<!--SCRIPT-->",
         '<script id="snapshot" type="application/json">{"cards":[],"generated_at":null}</script><script src="/live-bootstrap.js"></script><script>'
-        + (PROTOTYPE / "feed-core.cjs").read_text(encoding="utf8")
-        + "\n"
-        + (PROTOTYPE / "reader.js").read_text(encoding="utf8")
+        + "\n".join((PROTOTYPE / name).read_text(encoding="utf8")
+                    for name in ("feed-core.cjs", "mesh.js", "stream.js", "reader.js"))
         + '</script><script src="/live-client.js"></script>',
     )
 
@@ -89,10 +88,10 @@ def static_assets():
 LOGIN = """<!doctype html><html lang="zh"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>登录 · The Feed</title>
-<style>body{background:#f7f3e9;color:#311e1d;margin:16vh auto;padding:0 24px;max-width:380px}
-input,button{font:inherit;font-size:17px;border-radius:8px;border:1px solid #baa899;
+<style>body{background:#0a0b0d;color:#f5f6f7;margin:16vh auto;padding:0 24px;max-width:380px}
+input,button{font:inherit;font-size:17px;border-radius:8px;border:1px solid #4d4e51;
 padding:14px;width:100%;box-sizing:border-box;margin-top:12px}
-button{background:#75281f;color:white}</style>
+button{background: #d0fb63;color:#0a0b0d}</style>
 <h1>The Feed</h1><form method="post" action="/login">
 <label>私人阅读台密码<input required type="password" name="password" autocomplete="current-password"></label>
 <button>进入阅读台</button></form></html>""".encode()

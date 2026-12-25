@@ -58,9 +58,10 @@ try {
     "local server health"
   );
   const raw = await fetch(new URL("/api/feed", base)).then(r => r.json());
+  const items = core.groupCards(raw.cards);
   assert.ok(
-    raw.cards.length,
-    "The feed is empty. Run python -B local-feed/feed.py ingest or pass a populated service URL."
+    items.length >= 2,
+    "Swipe test needs at least two stories. Run python -B local-feed/feed.py ingest or supply a populated URL."
   );
   const port = await retry(
     async () =>
@@ -108,6 +109,8 @@ try {
       returnByValue: true,
       awaitPromise: true,
     });
+    if (r.exceptionDetails)
+      throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result?.value;
   }
   await call("Page.enable");
@@ -118,6 +121,35 @@ try {
     deviceScaleFactor: 2,
     mobile: true,
   });
+  await call("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await call("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+  const streamReady = "!!document.querySelector('[data-mode=discover][aria-pressed=true]') && !!document.querySelector('#stream .slide h1')";
+  const slideTitle = index => run(
+    "document.querySelectorAll('#stream .slide h1')[" + index + "].textContent"
+  );
+  async function snapped(index) {
+    await retry(() => run(`(() => {
+      const s = document.getElementById('stream');
+      return s && s.clientHeight > 0 &&
+        Math.abs(s.scrollTop - ${index} * s.clientHeight) < 2;
+    })()`), "snap to article " + (index + 1));
+  }
+  async function swipe(up) {
+    // Drive the browser's native pan, including momentum and CSS scroll snap.
+    const box = await run("document.getElementById('stream').getBoundingClientRect().toJSON()");
+    const x = box.left + box.width / 2;
+    for (let i = 0; i <= 12; i++) {
+      const y = box.top + box.height * (up ? 0.82 - i * 0.055 : 0.18 + i * 0.055);
+      await call("Input.dispatchTouchEvent", {
+        type: i ? "touchMove" : "touchStart",
+        touchPoints: [{ x, y, id: 1 }],
+      });
+      await sleep(18);
+    }
+    await call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
   async function openLatest() {
     await run("document.querySelector('[data-mode=latest]').click()");
     await retry(
@@ -127,11 +159,39 @@ try {
   }
   await call("Page.navigate", { url: base });
   await retry(
-    () => run(
-      "!!document.querySelector('[data-mode=today][aria-pressed=true]') && !!document.querySelector('.section-head') && !!navigator.serviceWorker.controller"
-    ),
-    "today view and active service worker"
+    () => run(streamReady + " && !!navigator.serviceWorker.controller"),
+    "discovery view and active service worker"
   );
+  await snapped(0);
+  const first = await slideTitle(0);
+  const counter = await run("document.querySelector('.counter').textContent");
+  await swipe(true);
+  await snapped(1);
+  await retry(() => run("document.querySelector('.counter').textContent").then(value => value !== counter),
+    "progress follows swipe");
+  const second = await slideTitle(1);
+  await run("document.getElementById('quick-save').click()");
+  assert.equal(await run("document.getElementById('quick-save').getAttribute('aria-pressed')"), "true");
+  await run("document.querySelectorAll('#stream .slide')[1].querySelector('button.more').click()");
+  assert.equal(await run("document.querySelector('#view .article h1').textContent"), second);
+  await run("document.querySelector('.controls .back').click()");
+  await snapped(1);
+  assert.equal(await slideTitle(1), second);
+  await swipe(false);
+  await snapped(0);
+  assert.equal(await slideTitle(0), first);
+  // Crossing the former group boundary must not require a button.
+  if (items.length > 8) {
+    for (let index = 1; index <= 8; index++) {
+      for (const type of ["keyDown","keyUp"])
+        await call("Input.dispatchKeyEvent", { type, key: "ArrowDown", code: "ArrowDown" });
+      await snapped(index);
+    }
+    assert.ok(await slideTitle(8), "ninth article");
+  }
+  await run("document.querySelector('[data-mode=saved]').click()");
+  assert.equal(await run("document.querySelector('.title').textContent"), second);
+  await run("document.querySelector('[data-mode=today]').click()");
   assert.equal(await run("document.querySelector('.section-head h2').textContent"), "今天想做");
   assert.equal(await run("document.querySelectorAll('.task-row').length"), raw.tasks?.length ?? 0);
   assert.equal(await run("document.documentElement.scrollWidth<=innerWidth"), true);
@@ -139,13 +199,13 @@ try {
   await run("document.querySelector('.section-head button').click()");
   assert.equal(
     await run("document.querySelectorAll('.source-entry [role=switch]').length"),
-    raw.subscriptions?.length ?? 0
+    raw.subscriptions?.filter(s => s.kind !== "x" || raw.x_ready).length ?? 0
   );
   assert.equal(await run("document.querySelector('.panel summary').textContent.includes('添加')"), true);
   await openLatest();
   await run("fetch('/api/feed').then(r=>r.json()).then(r=>r.cards.length)");
   const start = await run("document.querySelector('.title').textContent");
-  assert.equal(start, core.latest(core.groupCards(raw.cards))[0].title);
+  assert.equal(start, core.previewCopy(core.latest(items)[0]).title);
   const status = await run("document.querySelector('.proof span').textContent");
   assert.match(status, /本地服务器|部分来源未同步|同步中|私人服务器|私人阅读台/);
   assert.equal(
@@ -153,11 +213,8 @@ try {
     true
   );
   await run("document.querySelector('.title').click()");
-  assert.equal(await run("document.querySelector('h1').textContent"), start);
-  assert.equal(
-    await run("document.querySelector('#view a').protocol"),
-    "https:"
-  );
+  assert.equal(await run("document.querySelector('#view .article h1').textContent"), start);
+  assert.equal(await run("document.querySelector('#view a[href^=http]').href"), core.latest(items)[0].url);
   const cacheReady = await retry(
     () => run("caches.match('/api/feed').then(Boolean)"),
     "API response cached"
@@ -199,7 +256,7 @@ try {
     await retry(
       () =>
         run(
-          "!!document.querySelector('.section-head') && document.querySelector('.proof span').textContent.includes('离线缓存')"
+          streamReady + " && document.querySelector('.proof span').textContent.includes('离线缓存')"
         ),
       "offline reload from saved data"
     );
@@ -222,7 +279,7 @@ try {
     "Expected a cached API response from the service worker"
   );
   console.log(
-    "Phone-sized Chrome: today, subscriptions, latest article and offline reload verified."
+    "Phone-sized Chrome: vertical paging, return position, saves, tabs and offline reload verified."
   );
 } finally {
   for (const socket of sockets) socket.close();

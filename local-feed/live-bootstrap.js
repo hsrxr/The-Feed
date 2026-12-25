@@ -131,7 +131,10 @@ window.theFeedLive = function createLiveReader({
     } catch {
       if (request !== seq) return;
       summary.textContent = data ? "连接中断 · 保留已加载内容" : "连接失败 · 点右侧重试";
-      if (!data) view.replaceChildren(el("p", "subtle", "还没有可用的离线缓存。"));
+      if (!data) {
+        document.body.dataset.screen="empty";
+        view.replaceChildren(el("p", "subtle", "无法加载信息流，请检查网络后重试。"));
+      }
     }
   }
   async function write(body, note="") {
@@ -438,7 +441,7 @@ window.theFeedLive = function createLiveReader({
       openMode("latest");
       window.scrollTo(0,0);
     };
-    view.append(section("最近更新",textButton("全部关注 →",all)));
+    view.append(section("最近更新",textButton("全部关注",all)));
     const picked = new Set();
     for (const entry of FeedCore.latest(articles)) {
       const key = FeedCore.projectKey(entry);
@@ -451,7 +454,16 @@ window.theFeedLive = function createLiveReader({
   }
   function draw(mode,articles) {
     if (!data) {
-      view.append(el("p","soft-copy","正在读取…"));
+      if (mode==="discover") {
+        document.body.dataset.screen="loading";
+        const loading=el("div","loading");
+        const logo=el("div","wordmark");
+        logo.append(el("i","mark"),el("span","","The Feed"));
+        const hint=el("p","subtle","正在读取…");
+        hint.setAttribute("role","status");
+        loading.append(logo,hint);
+        view.append(loading);
+      } else view.append(el("p","soft-copy","正在读取…"));
       return true;
     }
     if (mode==="today") {
@@ -469,7 +481,7 @@ window.theFeedLive = function createLiveReader({
         search="";
         render();
       })));
-      if (sub) view.append(textButton("← 全部来源",()=>{sourceId="";resetFilters();render();}));
+      if (sub) view.append(textButton("全部来源",()=>{sourceId="";resetFilters();render();}));
     }
     return false;
   }
@@ -482,7 +494,7 @@ window.theFeedLive = function createLiveReader({
     $("modes").querySelector('[data-mode=latest]').textContent="关注";
     $("modes").querySelector('[data-mode=discover]').textContent="发现";
     document.querySelector(".seal").textContent=dayFormat.format(new Date()).replaceAll("-"," · ");
-    document.querySelector(".deck span").textContent="个人计划与关注动态";
+
     document.querySelector(".foot").append(logout);
     logout.hidden=true;
     summary.textContent="正在连接";
@@ -512,7 +524,7 @@ window.theFeedLive = function createLiveReader({
     },"action secondary",Boolean(exists()));
     view.append(add);
   }
-  return {init,draw,appendReadingTask,
+  return {init,draw,appendReadingTask,clearMessage:()=>message(""),
     leavePage(){manage=false; message("");},
     filtered(rows){return sourceId?rows.filter(a=>a.sourceId===sourceId):rows;},
   };
