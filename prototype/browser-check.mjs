@@ -24,6 +24,9 @@ const probe=() => {
     for(const slide of stream.querySelectorAll(".slide")) {
       const box=slide.getBoundingClientRect();
       const heading=slide.querySelector("h1").getBoundingClientRect();
+      const host=slide.querySelector(".byline .source-host");
+      assert(host?.textContent.trim() && host.offsetHeight>0 &&
+        host.getBoundingClientRect().bottom<=heading.top,"website precedes every heading");
       assert(heading.top-box.top < box.height*.2, "article begins near the top");
       assert(slide.querySelector(".more").getBoundingClientRect().bottom<=box.bottom, "article action fits");
       const art=slide.querySelector(".art")?.getBoundingClientRect();

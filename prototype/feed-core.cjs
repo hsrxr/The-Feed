@@ -5,12 +5,23 @@ function canonical(raw){
  u.hash="";for(const k of [...u.searchParams.keys()])if(/^utm_/i.test(k)||["fbclid","gclid"].includes(k))u.searchParams.delete(k);
  u.searchParams.sort();return u.href;}catch{return null;}
 }
+// The subscription label and the website it links to may be different.
+// Keep subdomains, never expose query strings or paths in the byline.
+function sourceInfo(url,rawName) {
+ const hostname=new URL(url).hostname;
+ const host=hostname.replace(/^www\./i,"") || hostname;
+ const name=String(rawName??"").trim();
+ const normalized=name.toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/$/,"");
+ return {host,name:normalized===host ? "" : name};
+}
 function groupCards(cards){
  const map=new Map();
  for(const c of cards){const url=canonical(c.source_url);const body=String(c.content??"").trim();if(!url||!body)continue;
  const date=Date.parse(c.published_at);const category=Object.hasOwn(categories,c.category)?c.category:"general";
- if(!map.has(url))map.set(url,{url,sourceId:c.source_id||"",title:String(c.highlight||body.slice(0,56)),source:String(c.source_name||new URL(url).hostname),category,date:Number.isFinite(date)?date:0,excerpts:[]});
+ const {host,name}=sourceInfo(url,c.source_name);
+ if(!map.has(url))map.set(url,{url,sourceId:c.source_id||"",title:String(c.highlight||body.slice(0,56)),source:name||host,category,date:Number.isFinite(date)?date:0,excerpts:[]});
  const a=map.get(url);if(Number.isFinite(date)&&date>a.date)a.date=date;
+ if(a.source===host && name) a.source=name;
  if(!a.excerpts.includes(body))a.excerpts.push(body);
  }return [...map.values()];
 }
@@ -164,5 +175,5 @@ function makeQueue(rows, seen, snapshot, rng=Math.random) {
  return {entries,position,prepare,snapshotAt,update(rows){pool=rows;}};
 }
 
-const api={previewCopy,makeQueue,categories,groupCards,latest,projectKey,nextBatch,stageUpdate};if(typeof module==="object")module.exports=api;else globalThis.FeedCore=api;
+const api={sourceInfo,previewCopy,makeQueue,categories,groupCards,latest,projectKey,nextBatch,stageUpdate};if(typeof module==="object")module.exports=api;else globalThis.FeedCore=api;
 })();

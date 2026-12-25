@@ -12,6 +12,23 @@ test("latest is strict reverse chronology, not recency biased by saved or seen",
   assert.deepEqual(latest(rows).map(x=>x.title),["b","c","a"]);
   assert.deepEqual(latest(rows,"tech").map(x=>x.title),["c","a"]);
 });
+
+test("source labels preserve the subscription and show the linked site without path or query",()=>{
+  assert.deepEqual(engine.sourceInfo("https://blog.cloudflare.com/article?ref=hn#section","  Hacker News Top "),
+    {name:"Hacker News Top",host:"blog.cloudflare.com"});
+  assert.deepEqual(engine.sourceInfo("https://www.github.com/org/project/issues/2","org/project · Issues"),
+    {name:"org/project · Issues",host:"github.com"});
+});
+test("missing or duplicate labels show one host, including headline-only entries",()=>{
+  for(const label of [null,undefined,"  ","Example.com","www.example.com","https://www.example.com/"]) {
+    const [row]=groupCards([{...card("Headline","tech",undefined,"https://www.example.com/a"),
+      content:"No excerpt provided",source_name:label}]);
+    assert.equal(row.source,"example.com");
+    assert.deepEqual(engine.sourceInfo(row.url,row.source),{name:"",host:"example.com"});
+  }
+  const [row]=groupCards([{...card("a"),source_name:" "},{...card("a"),source_name:"Science blog"}]);
+  assert.equal(row.source,"Science blog");
+});
 test("discovery alternates categories, avoids seen and never wraps; default is eight",()=>{
   const rows=groupCards([...Array.from({length:10},(_,i)=>card("a"+i)), ...Array.from({length:10},(_,i)=>card("b"+i,"research"))]);
   const picked=nextBatch(rows,new Set([rows[0].url]),()=>0);

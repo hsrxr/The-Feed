@@ -48,11 +48,16 @@ window.mountStream = function mountStream({
     slide.setAttribute("aria-label","第 "+(offset+1)+" 篇，共 "+size+" 篇");
     const art=el("div","art");
     art.setAttribute("aria-hidden","true");
+    const {host,name}=FeedCore.sourceInfo(row.url,row.source);
     const source=el("div","byline");
-    const name=el("span","source",row.source);
-    source.append(name);
-    if(!row.source.includes(FeedCore.categories[row.category]))
-      source.append(el("span","topic",FeedCore.categories[row.category]));
+    const identity=el("div","source-identity");
+    const domain=el("bdi","source-host",host);
+    domain.dir="ltr";
+    if(name) identity.append(el("bdi","source",name));
+    identity.append(domain);
+    source.append(identity);
+    const topic=FeedCore.categories[row.category];
+    if(!name.includes(topic)) source.append(el("span","topic",topic));
     if(row.date) source.append(el("time","stamp",date(row.date,true)));
     const story=el("div","story");
     const project=copy.title.match(/^([\w.-]+\/)([\w.-]+)$/);
@@ -67,8 +72,7 @@ window.mountStream = function mountStream({
     if(copy.body) space.append(el("p","preview",copy.body));
     else {
       slide.classList.add("headline-only");
-      const domain=new URL(row.url).hostname.replace(/^www\./,"");
-      space.append(el("p","domain","仅收录标题  ·  "+domain));
+      space.append(el("p","title-note","仅收录标题"));
     }
     const line=el("div","slide-bottom");
     const more=button("查看详情",show,"more");
@@ -85,7 +89,7 @@ window.mountStream = function mountStream({
     space.append(spare);
     story.append(space);
     slide.append(story);
-    slides.push({slide,art,hint,more,h,peek});
+    slides.push({slide,art,hint,more,h,peek,host});
     copyObserver.observe(space);
     return slide;
   }
@@ -98,7 +102,7 @@ window.mountStream = function mountStream({
         const previous=slides[i-1];
         const info=el("div","peek-info");
         const label=el("div","peek-label");
-        label.append(icon("up"),el("span","","上滑看下一篇"),el("span","peek-source",entries[i].row.source));
+        label.append(icon("up"),el("span","","上滑看下一篇"),el("span","peek-source",slides[i].host));
         info.append(label,el("p","peek-title",slides[i].h.textContent));
         previous.peek.append(info,previous.art);
         if(i-1===active) paint(active,true);
