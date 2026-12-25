@@ -118,35 +118,57 @@ body[data-screen=discover] #modes{max-width:560px}
 .stream::-webkit-scrollbar,.filters::-webkit-scrollbar{display:none}
 .slide{
   height:100%;scroll-snap-align:start;scroll-snap-stop:always;
-  display:flex;flex-direction:column;padding:0 var(--gutter) clamp(12px,2.7dvh,32px);
+  display:flex;flex-direction:column;
+  padding:clamp(14px,3.1dvh,32px) var(--gutter) clamp(12px,2.7dvh,28px);
   -webkit-user-select:none;user-select:none;position:relative;overflow:hidden;
 }
-.art{flex:1 1 auto;position:relative;min-height:0;margin:clamp(4px,1.2dvh,18px) -6px clamp(12px,3dvh,32px);
-  display:flex;align-items:center;justify-content:center;pointer-events:none}
-.art canvas{position:absolute;width:100%;height:100%;max-height:365px;object-fit:contain}
-.story{flex:none;min-width:0}
+.story,.reading-space{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
 .byline,.row-meta{gap:9px;min-width:0;color:var(--soft);font-weight:500;font-size:.91rem;line-height:1.45}
+.byline{flex:none}
 .byline::before{content:"";flex:none;width:7px;height:7px;background:var(--accent);border-radius:50%}
 .source,.source-name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.source{color:var(--text);font-weight:590}
 .topic{display:inline-flex;align-items:center;gap:9px;flex:none}
 .topic::before{content:"";width:3px;height:3px;border-radius:50%;background:var(--dim)}
 .stamp{margin-left:auto;font-size:.8125rem;font-weight:400;color:var(--dim);white-space:nowrap}
-.slide h1,.preview,.row p,.pr-quote p,.domain{
+.slide h1,.preview,.row p,.pr-quote p,.domain,.peek-title{
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lines);overflow:hidden;
 }
 .slide h1{
-  --lines:3;cursor:pointer;margin-top:11px;font-weight:730;letter-spacing:-.034em;
-  font-size:clamp(1.65rem,7.6vw,2.25rem);line-height:1.22;word-break:normal;text-wrap:pretty;
+  --lines:5;flex:none;cursor:pointer;margin:17px 0 20px;font-weight:710;letter-spacing:-.03em;
+  font-size:clamp(1.7rem,7.9vw,2.25rem);line-height:1.24;text-wrap:pretty;
 }
-.slide h1.long{font-size:clamp(1.45rem,6.6vw,2rem)}
-.preview,.domain{--lines:4;margin-top:14px;color:var(--preview);font-weight:400;font-size:clamp(1.02rem,4.4vw,1.19rem);
-  line-height:1.58;letter-spacing:.002em}
-.domain{--lines:1;font-size:.9375rem;color:var(--soft)}
-.slide-bottom{margin-top:clamp(10px,3dvh,30px);flex:none;min-height:44px}
+.slide h1.long{font-size:clamp(1.48rem,6.9vw,2rem);line-height:1.3}
+.preview,.domain{
+  --lines:8;flex:none;max-height:calc(100% - 62px);white-space:pre-line;
+  color:var(--body);font-weight:400;font-size:clamp(1.06rem,4.55vw,1.19rem);
+  line-height:1.68;letter-spacing:.002em;
+}
+.domain{--lines:2;font-size:.95rem;color:var(--soft)}
+.slide-bottom{margin-top:18px;flex:none;min-height:44px}
 .more{min-height:44px;color:var(--accent);font-size:1rem;font-weight:600;display:inline-flex;gap:9px;align-items:center}
 .more svg{width:20px;height:20px}
 .swipe-hint{font-size:.875rem;color:var(--soft);display:flex;align-items:center;gap:5px}
 .swipe-hint svg{width:18px;height:18px}
+
+/* The next headline and small illustration only fill space left over by
+   the current article. On short screens or long reads neither is drawn. */
+.spare{flex:1;min-height:0;container-type:size;display:flex;flex-direction:column}
+.peek{display:none;margin-top:auto;pointer-events:none}
+@container (min-height:185px){
+  .slide-bottom:has(+.peek:not(:empty)) .swipe-hint{display:none}
+  .peek:not(:empty){display:flex;align-items:center;justify-content:space-between;
+    gap:14px;width:100%;border-top:1px solid var(--rule);padding-top:17px;color:var(--soft)}
+}
+.peek-info{min-width:0}
+.peek-label{font-size:.84rem;display:flex;align-items:center;gap:5px;line-height:1.4;color:var(--dim)}
+.peek-label svg{width:17px;height:17px;margin-left:-2px}
+.peek-label span:first-of-type{flex:none}
+.peek-source{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peek-source::before{content:"·";margin-right:5px}
+.peek-title{--lines:2;margin-top:6px;line-height:1.4;font-size:1rem;font-weight:540}
+.art{flex:none;width:clamp(60px,19vw,80px);height:54px;opacity:.78}
+.art canvas{display:block;width:100%;height:100%;object-fit:contain}
 @media(prefers-reduced-motion:no-preference){
   .swipe-hint svg{animation:rise 1.45s ease-in-out 3}
   @keyframes rise{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
@@ -154,36 +176,37 @@ body[data-screen=discover] #modes{max-width:560px}
 @media(min-width:700px){
   .slide h1{font-size:2rem}
   .slide h1.long{font-size:1.8rem}
-  .slide{padding-bottom:18px}
   .preview{font-size:1.125rem}
   .stream-top{padding-top:16px}
-  .art{margin-block:8px 16px}
 }
 @media(max-height:740px){
-  .slide{padding-bottom:8px}
-  .preview{--lines:3;font-size:1rem;line-height:1.5;margin-top:10px}
-  .slide h1,.slide h1.long{font-size:clamp(1.35rem,6.6vw,1.7rem);margin-top:7px}
-  .slide-bottom{margin-top:7px}
-  .art{margin-block:4px 12px}
+  .slide{padding-block:14px 10px}
+  .preview,.domain{max-height:calc(100% - 56px);font-size:1.03rem;line-height:1.6}
+  .domain{font-size:.9375rem}
+  .slide h1,.slide h1.long{--lines:4;font-size:clamp(1.4rem,6.7vw,1.75rem);margin:13px 0 15px}
+  .slide-bottom{margin-top:12px}
   .stream-top{padding-top:3px}
   .step{height:21px}
 }
 @media(max-height:575px){
   :root{--bar:calc(52px + var(--bottom))}
   #modes svg{height:20px;width:20px}
-  .slide h1,.slide h1.long{--lines:2;font-size:1.25rem}
-  .preview{--lines:2;font-size:1rem}
+  .slide h1,.slide h1.long{font-size:1.38rem;margin:10px 0 12px}
+  .preview{font-size:1rem}
   .byline,.swipe-hint{font-size:.8125rem}
-  .slide-bottom{margin-top:0}
+  .slide{padding-block:10px 6px}
 }
-@media(max-height:480px) and (orientation:landscape){
-  .slide{display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:minmax(0,1fr) 44px;
-    gap:0 4%;align-items:center}
-  .art{grid-row:1 / 3;height:85%;margin:0}
-  .preview{margin-top:4px}
-  .story{overflow:hidden;max-height:100%}
+@media(min-height:481px){
+  .slide.headline-only h1{--lines:7}
+}
+@media(max-height:480px){
   .stream-title{font-size:1.2rem}
   #modes button{flex-direction:row;gap:6px}
+  .slide{padding-block:4px}
+  .slide h1,.slide h1.long{--lines:2;font-size:1.22rem;margin:6px 0}
+  .preview,.domain{line-height:1.45;max-height:calc(100% - 48px)}
+  .slide-bottom{margin-top:4px}
+  .step{height:12px}
 }
 
 /* Lists, plans and source settings share the same type scale and hit targets. */
@@ -436,8 +459,8 @@ function nextBatch(rows, seen, rng=Math.random, limit=8) {
 }
 function stageUpdate(rows,incoming,activeUrl){const known=new Set(rows.map(x=>x.url));return {additions:incoming.filter(x=>!known.has(x.url)&&(known.add(x.url),true)),activeUrl};}
 // Keep the source intact for the detail page. These edits only shorten the preview.
-function previewCopy(row) {
- const raw = String(row.excerpts[0] || "").trim();
+function excerptCopy(row, excerpt) {
+ const raw = String(excerpt || "").trim();
  let title=row.title.replace(/\s*约 \d+ (?:秒|分钟)完.*$/,"").trim() || row.title;
  let body=raw;
  // Directory parsers sometimes derive a clipped heading from an entire list row.
@@ -458,16 +481,18 @@ function previewCopy(row) {
    body=raw.slice(repeated[0].length).trim();
    if(/^（[^）]{1,200}）/.test(body)) body=body.replace(/^（[^）]+）\s*/,"");
   } else if(raw.startsWith(title)) {
-   body=raw.slice(title.length).trim();
-  } else if(raw.length<=prefix.length+32) {
-   title=raw;
-   body="";
+   body=raw.slice(title.length).trim().replace(/^(?:[.。:：]|[-–—])\s+/u,"");
   } else {
-   const sentence=raw.slice(0,95).match(/^(.{10,84}?[。？！])\s+/u);
+   // A directory may join the title and a Chinese synopsis with one space.
+   const sentence=raw.slice(0,110).match(/^(.{10,84}?[。？！])\s+/u) ||
+      raw.slice(0,110).match(/^(.{8,70}?\p{Script=Han}{3})\s+(?=\p{Script=Han}{3})/u);
    if(sentence) {
     title=sentence[1];
     body=raw.slice(sentence[0].length);
-   } else body="";
+   } else if(raw.length<=prefix.length+32) {
+    title=raw;
+    body="";
+   } else body="…"+raw.slice(prefix.length).trim();
   }
  } else {
   title=title.replace(/\s+[A-Z][a-z]{2} \d{1,2}, 20\d\d\s+·\s+\d+ min read.*$/,"") || title;
@@ -481,6 +506,18 @@ function previewCopy(row) {
    .replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,"$1").replace(/[\x60*#]{1,3}/g,"")
    .replace(/\s+/g," ").trim();
  return {title,body};
+}
+
+// Some feeds send a headline-only entry and another excerpt for the same URL.
+// Keep the compact list preview, but let Discover show a second distinct passage.
+function previewCopy(row, limit=1) {
+ const first=excerptCopy(row,row.excerpts[0]);
+ const paragraphs=first.body ? [first.body] : [];
+ for(let i=1;i<row.excerpts.length && paragraphs.length<limit;i++) {
+  const {body}=excerptCopy(row,row.excerpts[i]);
+  if(body && body!==first.title && !paragraphs.includes(body)) paragraphs.push(body);
+ }
+ return {title:first.title,body:paragraphs.join("\n\n")};
 }
 
 // The queue is independent of rendering. New arrivals become candidates for the
@@ -702,6 +739,22 @@ window.mountStream = function mountStream({
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let height=0, raf=0, settleTimer, warmFrame, active=-1, lastGroup=-1;
   const layers = new Map(), slides=[];
+  // The box starts below the actual heading and ends above the tab bar.
+  // Clamp to complete lines, leaving space for the article action. The next
+  // headline is optional and never participates in this calculation.
+  const copyObserver=new ResizeObserver(changes=>{
+    const fits=[];
+    for(const {target,contentRect} of changes) {
+      const preview=target.querySelector(".preview");
+      if(!preview) continue;
+      const footer=target.querySelector(".slide-bottom");
+      const gap=parseFloat(getComputedStyle(footer).marginTop);
+      const lineHeight=parseFloat(getComputedStyle(preview).lineHeight);
+      const count=Math.floor((contentRect.height-footer.offsetHeight-gap)/lineHeight);
+      fits.push([preview,count]);
+    }
+    for(const [preview,count] of fits) preview.style.setProperty("--lines",Math.max(1,count));
+  });
   const top = el("div","stream-top");
   const bar = el("div","bar");
   const title = el("div","stream-title");
@@ -723,7 +776,7 @@ window.mountStream = function mountStream({
 
   function makeSlide({row,offset,size},i) {
     const slide=el("article","slide");
-    const copy=FeedCore.previewCopy(row);
+    const copy=FeedCore.previewCopy(row,2);
     slide.setAttribute("aria-label","第 "+(offset+1)+" 篇，共 "+size+" 篇");
     const art=el("div","art");
     art.setAttribute("aria-hidden","true");
@@ -734,12 +787,21 @@ window.mountStream = function mountStream({
       source.append(el("span","topic",FeedCore.categories[row.category]));
     if(row.date) source.append(el("time","stamp",date(row.date,true)));
     const story=el("div","story");
-    const h=el("h1",copy.title.length>62?"long":"",copy.title);
+    const project=copy.title.match(/^([\w.-]+\/)([\w.-]+)$/);
+    const compact=copy.title.length>62 || (copy.title.match(/\p{Script=Han}/gu)||[]).length>30 ||
+      (project && copy.title.length>20);
+    const h=el("h1",compact?"long":"",copy.title);
+    if(project) h.replaceChildren(project[1],el("wbr"),project[2]);
     const show=()=>openArticle(row.url,i);
     h.addEventListener("click",show);
     story.append(source,h);
-    if (copy.body) story.append(el("p","preview",copy.body));
-    else story.append(el("p","domain",new URL(row.url).hostname.replace(/^www\./,"")));
+    const space=el("div","reading-space");
+    if(copy.body) space.append(el("p","preview",copy.body));
+    else {
+      slide.classList.add("headline-only");
+      const domain=new URL(row.url).hostname.replace(/^www\./,"");
+      space.append(el("p","domain","仅收录标题  ·  "+domain));
+    }
     const line=el("div","slide-bottom");
     const more=button("查看详情",show,"more");
     more.prepend(icon("book"));
@@ -748,13 +810,32 @@ window.mountStream = function mountStream({
     const hint=el("span","swipe-hint");
     hint.setAttribute("aria-hidden","true");
     line.append(more,hint);
-    slide.append(art,story,line);
-    slides.push({slide,art,hint,more});
+    const spare=el("div","spare");
+    const peek=el("div","peek");
+    peek.setAttribute("aria-hidden","true");
+    spare.append(line,peek);
+    space.append(spare);
+    story.append(space);
+    slide.append(story);
+    slides.push({slide,art,hint,more,h,peek});
+    copyObserver.observe(space);
     return slide;
   }
   function append() {
     const f=document.createDocumentFragment();
-    while(slides.length<entries.length) f.append(makeSlide(entries[slides.length],slides.length));
+    while(slides.length<entries.length) {
+      const i=slides.length;
+      f.append(makeSlide(entries[i],i));
+      if(i>0) {
+        const previous=slides[i-1];
+        const info=el("div","peek-info");
+        const label=el("div","peek-label");
+        label.append(icon("up"),el("span","","上滑看下一篇"),el("span","peek-source",entries[i].row.source));
+        info.append(label,el("p","peek-title",slides[i].h.textContent));
+        previous.peek.append(info,previous.art);
+        if(i-1===active) paint(active,true);
+      }
+    }
     track.append(f);
   }
   function populate() {
@@ -770,7 +851,7 @@ window.mountStream = function mountStream({
     }
   }
   function paint(i,force=false) {
-    if(!slides[i] || (!force && layers.has(i))) return;
+    if(!slides[i]?.art.isConnected || !slides[i].art.clientHeight || (!force && layers.has(i))) return;
     let canvas=layers.get(i);
     if (!canvas) {
       canvas=el("canvas");
@@ -894,6 +975,7 @@ window.mountStream = function mountStream({
     },
     destroy(){
       ro.disconnect();
+      copyObserver.disconnect();
       track.removeEventListener("scroll",onScroll);
       track.removeEventListener("scrollend",settle);
       document.removeEventListener("keydown",onKey);

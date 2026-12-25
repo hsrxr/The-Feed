@@ -134,3 +134,22 @@ test("clipped directory headlines split on dates or a repeated heading", () => {
     excerpts:["New recipes for inference servers Dec 20, 2026 · 7 min read Learn how to schedule a batch."]}),
     {title:"New recipes for inference servers",body:"Learn how to schedule a batch."});
 });
+
+test("Discover uses spare space for another excerpt without changing list density", () => {
+  const row={title:"Make something people want",excerpts:[
+    "No excerpt provided", "Make something people want. 第一段内容。", "第一段内容。",
+    "来自测试的公开目录，仅收录标题。", "第二段内容。", "第三段内容。"
+  ]};
+  assert.equal(previewCopy(row).body,"第一段内容。");
+  assert.equal(previewCopy(row,2).body,"第一段内容。\n\n第二段内容。");
+  assert.equal(row.excerpts.length,6);
+});
+
+test("a clipped directory heading never hides a real synopsis", () => {
+  const title="第十届机器学习学术论坛";
+  const text="来自各地的研究者将分享这一年在具身学习、推理优化和机器人感知上的新工作。";
+  assert.deepEqual(previewCopy({title:title+" 来自各地…",excerpts:[title+" "+text]}),
+    {title,body:text});
+  const raw="An engineering update without a separator that still has useful context for readers.";
+  assert.ok(previewCopy({title:"An engineering update…",excerpts:[raw]}).body.includes("useful context"));
+});

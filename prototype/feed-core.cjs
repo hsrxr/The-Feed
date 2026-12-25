@@ -54,8 +54,8 @@ function nextBatch(rows, seen, rng=Math.random, limit=8) {
 }
 function stageUpdate(rows,incoming,activeUrl){const known=new Set(rows.map(x=>x.url));return {additions:incoming.filter(x=>!known.has(x.url)&&(known.add(x.url),true)),activeUrl};}
 // Keep the source intact for the detail page. These edits only shorten the preview.
-function previewCopy(row) {
- const raw = String(row.excerpts[0] || "").trim();
+function excerptCopy(row, excerpt) {
+ const raw = String(excerpt || "").trim();
  let title=row.title.replace(/\s*约 \d+ (?:秒|分钟)完.*$/,"").trim() || row.title;
  let body=raw;
  // Directory parsers sometimes derive a clipped heading from an entire list row.
@@ -76,16 +76,18 @@ function previewCopy(row) {
    body=raw.slice(repeated[0].length).trim();
    if(/^（[^）]{1,200}）/.test(body)) body=body.replace(/^（[^）]+）\s*/,"");
   } else if(raw.startsWith(title)) {
-   body=raw.slice(title.length).trim();
-  } else if(raw.length<=prefix.length+32) {
-   title=raw;
-   body="";
+   body=raw.slice(title.length).trim().replace(/^(?:[.。:：]|[-–—])\s+/u,"");
   } else {
-   const sentence=raw.slice(0,95).match(/^(.{10,84}?[。？！])\s+/u);
+   // A directory may join the title and a Chinese synopsis with one space.
+   const sentence=raw.slice(0,110).match(/^(.{10,84}?[。？！])\s+/u) ||
+      raw.slice(0,110).match(/^(.{8,70}?\p{Script=Han}{3})\s+(?=\p{Script=Han}{3})/u);
    if(sentence) {
     title=sentence[1];
     body=raw.slice(sentence[0].length);
-   } else body="";
+   } else if(raw.length<=prefix.length+32) {
+    title=raw;
+    body="";
+   } else body="…"+raw.slice(prefix.length).trim();
   }
  } else {
   title=title.replace(/\s+[A-Z][a-z]{2} \d{1,2}, 20\d\d\s+·\s+\d+ min read.*$/,"") || title;
@@ -99,6 +101,18 @@ function previewCopy(row) {
    .replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,"$1").replace(/[\x60*#]{1,3}/g,"")
    .replace(/\s+/g," ").trim();
  return {title,body};
+}
+
+// Some feeds send a headline-only entry and another excerpt for the same URL.
+// Keep the compact list preview, but let Discover show a second distinct passage.
+function previewCopy(row, limit=1) {
+ const first=excerptCopy(row,row.excerpts[0]);
+ const paragraphs=first.body ? [first.body] : [];
+ for(let i=1;i<row.excerpts.length && paragraphs.length<limit;i++) {
+  const {body}=excerptCopy(row,row.excerpts[i]);
+  if(body && body!==first.title && !paragraphs.includes(body)) paragraphs.push(body);
+ }
+ return {title:first.title,body:paragraphs.join("\n\n")};
 }
 
 // The queue is independent of rendering. New arrivals become candidates for the

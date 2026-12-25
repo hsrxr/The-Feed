@@ -7,6 +7,22 @@ window.mountStream = function mountStream({
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let height=0, raf=0, settleTimer, warmFrame, active=-1, lastGroup=-1;
   const layers = new Map(), slides=[];
+  // The box starts below the actual heading and ends above the tab bar.
+  // Clamp to complete lines, leaving space for the article action. The next
+  // headline is optional and never participates in this calculation.
+  const copyObserver=new ResizeObserver(changes=>{
+    const fits=[];
+    for(const {target,contentRect} of changes) {
+      const preview=target.querySelector(".preview");
+      if(!preview) continue;
+      const footer=target.querySelector(".slide-bottom");
+      const gap=parseFloat(getComputedStyle(footer).marginTop);
+      const lineHeight=parseFloat(getComputedStyle(preview).lineHeight);
+      const count=Math.floor((contentRect.height-footer.offsetHeight-gap)/lineHeight);
+      fits.push([preview,count]);
+    }
+    for(const [preview,count] of fits) preview.style.setProperty("--lines",Math.max(1,count));
+  });
   const top = el("div","stream-top");
   const bar = el("div","bar");
   const title = el("div","stream-title");
@@ -28,7 +44,7 @@ window.mountStream = function mountStream({
 
   function makeSlide({row,offset,size},i) {
     const slide=el("article","slide");
-    const copy=FeedCore.previewCopy(row);
+    const copy=FeedCore.previewCopy(row,2);
     slide.setAttribute("aria-label","第 "+(offset+1)+" 篇，共 "+size+" 篇");
     const art=el("div","art");
     art.setAttribute("aria-hidden","true");
@@ -39,12 +55,21 @@ window.mountStream = function mountStream({
       source.append(el("span","topic",FeedCore.categories[row.category]));
     if(row.date) source.append(el("time","stamp",date(row.date,true)));
     const story=el("div","story");
-    const h=el("h1",copy.title.length>62?"long":"",copy.title);
+    const project=copy.title.match(/^([\w.-]+\/)([\w.-]+)$/);
+    const compact=copy.title.length>62 || (copy.title.match(/\p{Script=Han}/gu)||[]).length>30 ||
+      (project && copy.title.length>20);
+    const h=el("h1",compact?"long":"",copy.title);
+    if(project) h.replaceChildren(project[1],el("wbr"),project[2]);
     const show=()=>openArticle(row.url,i);
     h.addEventListener("click",show);
     story.append(source,h);
-    if (copy.body) story.append(el("p","preview",copy.body));
-    else story.append(el("p","domain",new URL(row.url).hostname.replace(/^www\./,"")));
+    const space=el("div","reading-space");
+    if(copy.body) space.append(el("p","preview",copy.body));
+    else {
+      slide.classList.add("headline-only");
+      const domain=new URL(row.url).hostname.replace(/^www\./,"");
+      space.append(el("p","domain","仅收录标题  ·  "+domain));
+    }
     const line=el("div","slide-bottom");
     const more=button("查看详情",show,"more");
     more.prepend(icon("book"));
@@ -53,13 +78,32 @@ window.mountStream = function mountStream({
     const hint=el("span","swipe-hint");
     hint.setAttribute("aria-hidden","true");
     line.append(more,hint);
-    slide.append(art,story,line);
-    slides.push({slide,art,hint,more});
+    const spare=el("div","spare");
+    const peek=el("div","peek");
+    peek.setAttribute("aria-hidden","true");
+    spare.append(line,peek);
+    space.append(spare);
+    story.append(space);
+    slide.append(story);
+    slides.push({slide,art,hint,more,h,peek});
+    copyObserver.observe(space);
     return slide;
   }
   function append() {
     const f=document.createDocumentFragment();
-    while(slides.length<entries.length) f.append(makeSlide(entries[slides.length],slides.length));
+    while(slides.length<entries.length) {
+      const i=slides.length;
+      f.append(makeSlide(entries[i],i));
+      if(i>0) {
+        const previous=slides[i-1];
+        const info=el("div","peek-info");
+        const label=el("div","peek-label");
+        label.append(icon("up"),el("span","","上滑看下一篇"),el("span","peek-source",entries[i].row.source));
+        info.append(label,el("p","peek-title",slides[i].h.textContent));
+        previous.peek.append(info,previous.art);
+        if(i-1===active) paint(active,true);
+      }
+    }
     track.append(f);
   }
   function populate() {
@@ -75,7 +119,7 @@ window.mountStream = function mountStream({
     }
   }
   function paint(i,force=false) {
-    if(!slides[i] || (!force && layers.has(i))) return;
+    if(!slides[i]?.art.isConnected || !slides[i].art.clientHeight || (!force && layers.has(i))) return;
     let canvas=layers.get(i);
     if (!canvas) {
       canvas=el("canvas");
@@ -199,6 +243,7 @@ window.mountStream = function mountStream({
     },
     destroy(){
       ro.disconnect();
+      copyObserver.disconnect();
       track.removeEventListener("scroll",onScroll);
       track.removeEventListener("scrollend",settle);
       document.removeEventListener("keydown",onKey);

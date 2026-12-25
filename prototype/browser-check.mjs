@@ -21,6 +21,14 @@ const probe=() => {
     assert(new Set(captions).size===8, "eight distinct stories");
     assert(!named("下一条") && !named("下一篇"), "no paging button");
     assert(document.documentElement.scrollWidth<=innerWidth, "deck fits phone width");
+    for(const slide of stream.querySelectorAll(".slide")) {
+      const box=slide.getBoundingClientRect();
+      const heading=slide.querySelector("h1").getBoundingClientRect();
+      assert(heading.top-box.top < box.height*.2, "article begins near the top");
+      assert(slide.querySelector(".more").getBoundingClientRect().bottom<=box.bottom, "article action fits");
+      const art=slide.querySelector(".art")?.getBoundingClientRect();
+      if(art?.height) assert(art.height<=54 && art.top>heading.bottom, "art only appears in the footer");
+    }
 
     const theme = () => document.documentElement.dataset.theme;
     assert(theme()==="dark", "default dark theme");
