@@ -1,4 +1,4 @@
-const CACHE = "the-feed-app-v6";
+const CACHE = "the-feed-app-v7";
 const STATIC = [
   "/",
   "/manifest.webmanifest",

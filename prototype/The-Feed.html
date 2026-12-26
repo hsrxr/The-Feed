@@ -435,10 +435,22 @@ function groupCards(cards){
  if(!map.has(url))map.set(url,{url,sourceId:c.source_id||"",title:String(c.highlight||body.slice(0,56)),source:name||host,category,date:Number.isFinite(date)?date:0,excerpts:[]});
  const a=map.get(url);if(Number.isFinite(date)&&date>a.date)a.date=date;
  if(a.source===host && name) a.source=name;
+ for(const id of [c.source_id,...(Array.isArray(c.source_ids)?c.source_ids:[])]) {
+   if(!id || typeof id!=="string" || id===a.sourceId) continue;
+   a.otherSources??=[];
+   if(!a.otherSources.includes(id)) a.otherSources.push(id);
+ }
  if(!a.excerpts.includes(body))a.excerpts.push(body);
  }return [...map.values()];
 }
-function latest(rows,category="all"){return rows.filter(x=>category==="all"||x.category===category).sort((a,b)=>b.date-a.date||a.url.localeCompare(b.url));}
+function inSource(rows,subscription) {
+ if(!subscription) return rows;
+ const {id,category,name}=subscription;
+ return rows.filter(a=>a.sourceId===id||a.otherSources?.includes(id)).map(a=>
+   a.sourceId===id?a:{...a,sourceId:id,source:name,category});
+}
+// Preserve the publisher's order for undated archives and same-day entries.
+function latest(rows,category="all"){return rows.filter(x=>category==="all"||x.category===category).sort((a,b)=>b.date-a.date);}
 // Group all GitHub events for a project, including releases, issues and PRs.
 // For other sources, use the feed ID. Legacy unlabelled excerpts stay independent.
 function projectKey(row) {
@@ -477,6 +489,7 @@ function nextBatch(rows, seen, rng=Math.random, limit=8) {
  return result;
 }
 function stageUpdate(rows,incoming,activeUrl){const known=new Set(rows.map(x=>x.url));return {additions:incoming.filter(x=>!known.has(x.url)&&(known.add(x.url),true)),activeUrl};}
+const titleOnly = text=>/^(No excerpt provided|原站没有提供摘要。?$|来自.{1,140}的公开目录，仅收录标题)/i.test(text);
 // Keep the source intact for the detail page. These edits only shorten the preview.
 function excerptCopy(row, excerpt) {
  const raw = String(excerpt || "").trim();
@@ -516,7 +529,7 @@ function excerptCopy(row, excerpt) {
  } else {
   title=title.replace(/\s+[A-Z][a-z]{2} \d{1,2}, 20\d\d\s+·\s+\d+ min read.*$/,"") || title;
  }
- if (/^(No excerpt provided|来自.{1,140}的公开目录，仅收录标题)/i.test(body)) body="";
+ if (titleOnly(body)) body="";
  body=body.replace(/\s+Read more\s*$/i,"").replace(/^arXiv:\S+\s+Announce Type: .*?Abstract:\s*/i,"")
    .replace(/^(?:[A-Z][a-z]{2} \d{1,2}, 20\d\d\s+·\s+)?\d+ min read\s+/,"")
    .replace(/^### Type of Change .*?### Problem Statement\s*/i,"")
@@ -588,7 +601,7 @@ function makeQueue(rows, seen, snapshot, rng=Math.random) {
  return {entries,position,prepare,snapshotAt,update(rows){pool=rows;}};
 }
 
-const api={sourceInfo,previewCopy,makeQueue,categories,groupCards,latest,projectKey,nextBatch,stageUpdate};if(typeof module==="object")module.exports=api;else globalThis.FeedCore=api;
+const api={sourceInfo,titleOnly,previewCopy,makeQueue,categories,groupCards,inSource,latest,projectKey,nextBatch,stageUpdate};if(typeof module==="object")module.exports=api;else globalThis.FeedCore=api;
 })();
 
 // Parametric point clouds for the reader. Only the camera moves during a swipe.
@@ -1158,7 +1171,7 @@ window.mountStream = function mountStream({
     const h=element("h1","",previewCopy(a).title);
     h.tabIndex=-1;
     story.append(element("div","meta",categories[a.category]+(a.date?"   ·   "+date(a.date):"")),h);
-    const bodies=a.excerpts.filter(t=>!/^No excerpt provided|^来自.{1,140}的公开目录，仅收录标题/.test(t));
+    const bodies=a.excerpts.filter(t=>!FeedCore.titleOnly(t));
     for(const text of bodies) story.append(element("p","excerpt",text));
     story.append(element("p","subtle",bodies.length?"以上为来源摘编，完整内容见原文。":"这个来源只提供了标题。"));
     const source=element("a","source-link","查看原文");

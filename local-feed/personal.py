@@ -43,6 +43,7 @@ def visible_cards(db, subs):
     rows = db.execute(f"""
         WITH eligible AS (
             SELECT c.*, m.source_id, m.first_seen,
+                group_concat(m.source_id) OVER(PARTITION BY c.source_url) AS memberships,
                 row_number() OVER(PARTITION BY c.source_url ORDER BY m.source_id) AS duplicate
             FROM cards c LEFT JOIN membership m USING(source_url)
             WHERE m.source_id IN ({args}) OR m.source_id IS NULL
@@ -51,11 +52,14 @@ def visible_cards(db, subs):
                 coalesce(nullif(published_at,''),first_seen) DESC, source_url) AS position
             FROM eligible WHERE duplicate=1
         )
-        SELECT source_url,highlight,content,published_at,source_name,category,source_id
+        SELECT source_url,highlight,content,published_at,source_name,category,source_id,memberships
         FROM ranked ORDER BY position,published_at DESC,source_url LIMIT 500""", tuple(enabled))
     result = []
     for row in rows:
         item = dict(row)
+        memberships = item.pop("memberships") or ""
+        if "," in memberships:
+            item["source_ids"] = memberships.split(",")
         src = subs.get(item["source_id"])
         if src:
             item.update(source_name=src["name"], category=src["category"])

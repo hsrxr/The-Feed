@@ -146,7 +146,7 @@
     const h=element("h1","",previewCopy(a).title);
     h.tabIndex=-1;
     story.append(element("div","meta",categories[a.category]+(a.date?"   ·   "+date(a.date):"")),h);
-    const bodies=a.excerpts.filter(t=>!/^No excerpt provided|^来自.{1,140}的公开目录，仅收录标题/.test(t));
+    const bodies=a.excerpts.filter(t=>!FeedCore.titleOnly(t));
     for(const text of bodies) story.append(element("p","excerpt",text));
     story.append(element("p","subtle",bodies.length?"以上为来源摘编，完整内容见原文。":"这个来源只提供了标题。"));
     const source=element("a","source-link","查看原文");

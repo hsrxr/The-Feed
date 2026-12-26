@@ -1,6 +1,6 @@
 # 公开信源
 
-原有 OpenAI、Claude、vLLM-Omni Issues 和 Releases 保留。另有 68 项预设，其中 32 项默认启用。预设是订阅入口，能否获得内容取决于上游网站、访问地区和限流情况。所有项目都保留原链接。
+原有 OpenAI、Claude、vLLM-Omni Issues 和 Releases 保留。另有 76 项预设，其中 32 项默认启用。预设是订阅入口，能否获得内容取决于上游网站、访问地区和限流情况。所有项目都保留原链接。
 
 | 想看什么 | 来源及筛选方式 |
 | --- | --- |
@@ -9,6 +9,7 @@
 | 参与开发 | 另加 14 个仓库的 Issues，包括 vLLM、SGLang、Dynamo、FlashInfer、LeRobot、openpi、3FS 和 Organic Maps。另有 GPU MODE 和 modded-nanogpt 的提交记录。Linux 订阅内存管理邮件列表，讨论密集，默认关闭 |
 | 研究 | Hugging Face 每日论文、RoboColosseum 数据集、METR、Terminal-Bench、MATS 和 Anthropic Institute。arXiv 的 cs.RO、CV、LG、DC、AI 分区优先取机器人、推理、智能体、世界模型等标题，再按原顺序填满 12 项 |
 | 工程 | Anthropic 工程、Claude 开发者、Cloudflare 事故复盘、vLLM、Baseten、FlashInfer、Sunday、Physical Intelligence 和 RoboParty Lab |
+| 技术博客 | 可单独关注 OpenAI Engineering、Anthropic Research、Google DeepMind、Google Research、NVIDIA、Hugging Face、Modal 和 Together AI。同一篇文章被多个订阅收录时，在发现中只出现一次，按来源浏览时仍可在各自的列表中找到 |
 | 找机会 | Conviction 取公开发布和投资组合中的公司官网，保留整个组合。目录次序不代表投资日期。另有 Show HN、V2EX 分享创造、超线性学院成员项目、Manifund 和 RoboParty 招募 |
 | 实习 | YC 实习目录展示公司、岗位、地点、工作许可要求和薪资。按标题过滤明确过季的岗位。过季但同时注明 now 的岗位加上「未核实」标记。无日期的岗位可能已经关闭，截止时间和当前开放状态以原站为准 |
 | 校园 | 华科机械学院科研动态过滤签约、颁奖等报道。另有光电信息大讲堂、软件学院、人工智能与自动化学院和哲学讲座。页面日期是通知发布日期，过往讲座仅供回看 |

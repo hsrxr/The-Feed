@@ -12,6 +12,26 @@ test("latest is strict reverse chronology, not recency biased by saved or seen",
   assert.deepEqual(latest(rows).map(x=>x.title),["b","c","a"]);
   assert.deepEqual(latest(rows,"tech").map(x=>x.title),["c","a"]);
 });
+test("one article in Discover remains readable under every source that published it",()=>{
+  const cards=groupCards([
+    {...card("Paper"),source_id:"news",source_ids:["news","eng"]},
+    {...card("Paper"),source_id:"research"},
+  ]);
+  assert.equal(cards.length,1);
+  for(const id of ["news","eng","research"]) {
+    const view=engine.inSource(cards,{id,name:"Lab",category:"research"});
+    assert.equal(view.length,1);
+    assert.equal(view[0].sourceId,id);
+    if(id!=="news") assert.equal(view[0].source,"Lab");
+  }
+  assert.equal(cards[0].sourceId,"news");
+  assert.equal(engine.inSource(cards,{id:"unrelated"}).length,0);
+});
+test("undated archives retain their listing order and never present missing summaries as text",()=>{
+  const rows=groupCards(["z","a"].map(k=>({...card(k,"blog",""),content:"原站没有提供摘要。"})));
+  assert.deepEqual(latest(rows).map(a=>a.title),["z","a"]);
+  assert.equal(previewCopy(rows[0]).body,"");
+});
 
 test("source labels preserve the subscription and show the linked site without path or query",()=>{
   assert.deepEqual(engine.sourceInfo("https://blog.cloudflare.com/article?ref=hn#section","  Hacker News Top "),

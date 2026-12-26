@@ -19,6 +19,16 @@ def scrape(key, body):
 
 
 class CatalogTests(unittest.TestCase):
+    def test_research_index_includes_articles_not_navigation(self):
+        rows = scrape("anthropic-research", """
+            <a href="/research/team/agents">Team</a>
+            <a href="https://example.org/research/paper">Other</a>
+            Dec 10, 2026 <a href="/institute/study">Study</a>
+            Dec 23, 2026 <a href="/research/paper">Paper</a>
+            <a href="/research/paper">Read more</a>""")
+        self.assertEqual([r["highlight"] for r in rows], ["Paper", "Study"])
+        self.assertEqual(rows[0]["published_at"][:10], "2026-12-23")
+
     def test_yc_public_job_attributes(self):
         jobs = [{"companyName": "Example", "title": "Intern", "type": "Internship",
                  "url": "/companies/example/jobs/id-dev", "visa": "US only"},

@@ -44,11 +44,19 @@ CATALOG = {
     "terminal-bench": ("Terminal-Bench · 评测更新", "research", "https://www.tbench.ai/news", "index"),
     "mats": ("MATS · 研究项目", "research", "https://www.matsprogram.org/research", "index"),
     "manifund": ("Manifund · 公开申请", "people", "https://manifund.org/", "index"),
-    "claude-dev": ("Claude · 开发者博客", "tech", "https://claude.dev/blog/", "index"),
+    "claude-dev": ("Claude · 开发者博客", "tech", "https://claude.dev/rss.xml", "xml"),
+    "openai-eng": ("OpenAI · Engineering", "tech", "https://openai.com/news/engineering/rss.xml", "xml"),
     "anthropic-eng": ("Anthropic · 工程", "tech", "https://www.anthropic.com/engineering", "index"),
+    "anthropic-research": ("Anthropic · Research", "research", "https://www.anthropic.com/research", "index"),
+    "deepmind": ("Google DeepMind", "research", "https://deepmind.google/blog/rss.xml", "xml"),
+    "google-research": ("Google Research", "research", "https://research.google/blog/rss/", "xml"),
+    "nvidia": ("NVIDIA · Technical Blog", "tech", "https://developer.nvidia.com/blog/feed/", "xml"),
+    "hf-blog": ("Hugging Face · Blog", "tech", "https://huggingface.co/blog/feed.xml", "xml"),
+    "modal": ("Modal · Blog", "tech", "https://modal.com/blog/atom.xml", "xml"),
+    "together": ("Together AI · Blog", "tech", "https://www.together.ai/blog/rss.xml", "xml"),
     "anthropic-institute": ("Anthropic · Institute", "research", "https://www.anthropic.com/institute", "index"),
     "cloudflare": ("Cloudflare · 事故复盘", "tech", "https://blog.cloudflare.com/tag/post-mortem/rss", "xml"),
-    "flashinfer": ("FlashInfer · 技术文章", "tech", "https://flashinfer.ai/posts/", "index"),
+    "flashinfer": ("FlashInfer · 技术文章", "tech", "https://flashinfer.ai/feed.xml", "xml"),
     "vllm-blog": ("vLLM · 技术文章", "tech", "https://vllm.ai/blog", "index"),
     "baseten": ("Baseten · 技术文章", "tech", "https://www.baseten.co/blog/", "index"),
     "sunday": ("Sunday · 机器人", "tech", "https://www.sunday.ai/blog", "index"),
@@ -106,7 +114,6 @@ _PATHS = {
     "sunday": r"/blog/[^/]+/?",
     "pi": r"/blog/[^/]+/?",
     "vllm-blog": r"/blog/20\d\d-\d\d-\d\d-.+",
-    "flashinfer": r"/20\d\d/\d\d/\d\d/.+",
     "lizheng": r"/decks/[^/]+/?",
     "hust-sse": r"/info/1077/\d+\.htm",
     "hust-oei": r"/info/1069/\d+\.htm",
@@ -120,7 +127,7 @@ _PATHS = {
     "terminal-bench": r"/news/[^/]+/?",
     "mats": r"/research/[^/]+/?",
     "manifund": r"/projects/[^/]+/?",
-    "claude-dev": r"/blog/[^/]+/?",
+    "anthropic-research": r"/(?:research|institute)/[a-z0-9-]+/?",
     "anthropic-eng": r"/(?:research|engineering)/[^/]+/?",
     "anthropic-institute": r"/(?:research|news|institute)/[^/]+/?",
     "aqr": r"/Insights/Datasets/[^/]+/?",
@@ -376,8 +383,8 @@ def _index(key, url, body, source, category):
             stamp = ""
         else:
             summary = title if len(title) > 100 else "来自" + source + "的公开目录，仅收录标题。"
-            stamp = _stamp(parsed.path) if key in ("vllm-blog", "flashinfer", "metr") else ""
-            if key in ("gaocegege", "anthropic-eng", "anthropic-institute", "aqr", "superlinear-articles"):
+            stamp = _stamp(parsed.path) if key in ("vllm-blog", "metr") else ""
+            if key in ("gaocegege", "anthropic-eng", "anthropic-research", "anthropic-institute", "aqr", "superlinear-articles"):
                 stamp = stamp or _stamp(before)
             if key in ("sunday", "pi", "vllm-blog", "terminal-bench", "baseten"):
                 stamp = stamp or _stamp(title)
@@ -451,7 +458,7 @@ def fetch_extra(url, kind, source, category):
             if not old or (not old["published_at"] and item["published_at"]):
                 entries[item["source_url"]] = item
     items = list(entries.values())
-    if key == "superlinear-articles":
+    if key in ("superlinear-articles", "anthropic-research", "anthropic-eng"):
         items.sort(key=lambda item: item["published_at"], reverse=True)
     if key == "1point3acres":
         relevant = re.compile(r"复盘|经验|经历|总结|分享|实习|startup|anthropic|openai|\bai\b", re.I)

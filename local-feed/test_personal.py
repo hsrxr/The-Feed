@@ -139,6 +139,17 @@ class ReaderTest(unittest.TestCase):
         self.action("task", 400, **changed)
         self.assertEqual(self.send("/api/feed")[1]["tasks"], [])
 
+    def test_one_article_in_two_subscriptions(self):
+        self.start()
+        self.login()
+        with patch("ingest.pull", return_value=ingest.parse(RSS, "Blog", "tech")):
+            ingest.sync(self.path, ["openai", "claude"])
+        row, = self.send("/api/feed")[1]["cards"]
+        self.assertEqual(set(row["source_ids"]), {"openai", "claude"})
+        row, = self.action("toggle", id="openai", enabled=False)["cards"]
+        self.assertEqual(row["source_id"], "claude")
+        self.assertNotIn("source_ids", row)
+
     def test_subscribe_pause_resume_and_remove(self):
         self.start()
         self.login()

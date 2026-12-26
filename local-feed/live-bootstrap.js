@@ -526,6 +526,8 @@ window.theFeedLive = function createLiveReader({
   }
   return {init,draw,appendReadingTask,clearMessage:()=>message(""),
     leavePage(){manage=false; message("");},
-    filtered(rows){return sourceId?rows.filter(a=>a.sourceId===sourceId):rows;},
+    filtered(rows){
+      return sourceId ? FeedCore.inSource(rows,data.subscriptions.find(s=>s.id===sourceId)) : rows;
+    },
   };
 };
