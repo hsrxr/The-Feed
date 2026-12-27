@@ -463,4 +463,4 @@ def fetch_extra(url, kind, source, category):
     if key == "1point3acres":
         relevant = re.compile(r"复盘|经验|经历|总结|分享|实习|startup|anthropic|openai|\bai\b", re.I)
         items.sort(key=lambda item: not relevant.search(item["highlight"]))
-    return items if key == "conviction" else items[:12]
+    return items if key == "conviction" or category == "blog" else items[:12]

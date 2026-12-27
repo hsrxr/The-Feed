@@ -150,6 +150,34 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual(row["source_id"], "claude")
         self.assertNotIn("source_ids", row)
 
+    def test_archive_outlives_the_recent_window(self):
+        self.start()
+        self.send("/api/archive?id=demo", 401)
+        self.login()
+        feed = self.action("subscribe", kind="xml", url=FEED, name="Test", category="blog")
+        key = next(s["id"] for s in feed["subscriptions"] if s["custom"])
+        path = "/api/archive?id=" + key
+        items = "".join(f"<item><title>Entry {i}</title><pubDate>{2022+i//12}-{i%12+1:02}-01</pubDate>"
+                        f"<link>https://blog.example.org/{i}</link></item>" for i in range(43))
+        rss = ("<rss><channel>" + items + "</channel></rss>").encode()
+        with patch("ingest.public_xml", side_effect=[rss, rss, RSS]):
+            for _ in range(3):
+                self.assertIsNone(ingest.sync(self.path, [key])[key]["error"])
+        feed = self.send("/api/feed")[1]
+        self.assertEqual(next(x for x in feed["subscriptions"] if x["id"] == key)["archive_count"], 44)
+        self.assertLessEqual(len(feed["cards"]), 24)
+        self.assertEqual(len(self.send(path)[1]["cards"]), 30)
+        self.assertEqual(len(self.send(path + "&page=2")[1]["cards"]), 14)
+        self.assertEqual(self.send(path + "&year=2022&order=old")[1]["cards"][0]["highlight"], "Entry 0")
+        self.assertEqual(self.send(path + "&q=eNtrY+4")[1]["total"], 4)
+        self.assertEqual(self.send(path + "&q=%25")[1]["total"], 0)
+        self.action("toggle", id=key, enabled=False)
+        self.send(path, 404)
+        self.action("toggle", id=key, enabled=True)
+        self.assertEqual(self.send(path)[1]["count"], 44)
+        self.action("unsubscribe", id=key)
+        self.send(path, 404)
+
     def test_subscribe_pause_resume_and_remove(self):
         self.start()
         self.login()

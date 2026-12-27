@@ -188,5 +188,5 @@ function makeQueue(rows, seen, snapshot, rng=Math.random) {
  return {entries,position,prepare,snapshotAt,update(rows){pool=rows;}};
 }
 
-const api={sourceInfo,titleOnly,previewCopy,makeQueue,categories,groupCards,inSource,latest,projectKey,nextBatch,stageUpdate};if(typeof module==="object")module.exports=api;else globalThis.FeedCore=api;
+const api={canonical,sourceInfo,titleOnly,previewCopy,makeQueue,categories,groupCards,inSource,latest,projectKey,nextBatch,stageUpdate};if(typeof module==="object")module.exports=api;else globalThis.FeedCore=api;
 })();

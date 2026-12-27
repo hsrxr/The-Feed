@@ -53,7 +53,8 @@ def visible_cards(db, subs):
             FROM eligible WHERE duplicate=1
         )
         SELECT source_url,highlight,content,published_at,source_name,category,source_id,memberships
-        FROM ranked ORDER BY position,published_at DESC,source_url LIMIT 500""", tuple(enabled))
+        FROM ranked WHERE category<>'blog' OR position<=24
+        ORDER BY position,published_at DESC,source_url LIMIT 500""", tuple(enabled))
     result = []
     for row in rows:
         item = dict(row)
@@ -67,11 +68,49 @@ def visible_cards(db, subs):
     return result
 
 
+def archive_page(path, params):
+    """Search a single enabled subscription. Page the index before returning text."""
+    key = params.get("id", "")
+    with open_db(path) as db:
+        db.execute("BEGIN")
+        sub = sources(db).get(key)
+        if not sub or not sub["enabled"] or sub["category"] != "blog" or "read" in params:
+            return None
+        db.create_function("casefold", 1, str.casefold)
+        join = " FROM membership m JOIN cards c USING(source_url) WHERE m.source_id=?"
+        year_expr = "coalesce(nullif(substr(c.published_at,1,4),''),'none')"
+        years = dict(db.execute("SELECT " + year_expr + ", count(*)" + join + " GROUP BY 1", (key,)))
+        n = sum(years.values())
+        args = [key]
+        if params.get("year"):
+            join += " AND " + year_expr + "=?"
+            args.append(params["year"])
+        if params.get("q"):
+            join += " AND instr(casefold(c.highlight),?)"
+            args.append(params["q"].strip()[:120].casefold())
+        total = db.execute("SELECT count(*)" + join, args).fetchone()[0]
+        pages = max(1, (total + 29) // 30)
+        try:
+            page = max(1, min(pages, int(params.get("page", "1"))))
+        except ValueError:
+            page = 1
+        direction = "ASC" if params.get("order") == "old" else "DESC"
+        order = f" ORDER BY coalesce(nullif(c.published_at,''),m.first_seen) {direction}, c.source_url {direction}"
+        rows = db.execute("SELECT c.*" + join + order + " LIMIT 30 OFFSET ?", [*args, (page-1)*30])
+        cards = [dict(r, source_id=key, source_name=sub["name"], category="blog") for r in rows]
+        return dict(id=key, count=n, years=years, kinds={"文章": n}, total=total,
+                    pages=pages, page=page, cards=cards)
+
+
 def payload(path):
     with open_db(path) as db:
         db.execute("BEGIN")
         user = login(db)
         subs = sources(db)
+        archive_counts = dict(db.execute("SELECT source_id,count(*) FROM membership GROUP BY source_id"))
+        for key, sub in subs.items():
+            if sub["enabled"] and sub["category"] == "blog":
+                sub["archive_count"] = archive_counts.get(key, 0)
         states = [dict(r) for r in db.execute("SELECT * FROM sync_state ORDER BY key")
                   if subs.get(r["key"], {}).get("enabled")]
         tasks = [dict(r, done=bool(r["done"])) for r in db.execute(

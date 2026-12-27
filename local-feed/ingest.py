@@ -99,6 +99,8 @@ def safeurl(raw):
 
 
 def date(raw):
+    if re.fullmatch(r"\d{4}-\d\d-\d\d", raw or ""):
+        raw += "T00:00:00+00:00"
     for parser in (datetime.fromisoformat, parsedate_to_datetime):
         try:
             value = parser(raw)
@@ -282,6 +284,10 @@ def sync(path, keys):
             cards = pull(key, custom[key]) if key in custom else pull(key)
             if not cards:
                 raise ValueError("No valid entries received")
+            # A reader can page through historical blog entries independently
+            # of the bounded set returned by the daily feed.
+            if (custom.get(key) or SOURCES[key])[1] == "blog":
+                return key, cards, None
             return key, cards[:50 if key == "conviction" else 12], None
         except Exception as ex:
             message = f"{type(ex).__name__}: {str(ex)[:180]}"

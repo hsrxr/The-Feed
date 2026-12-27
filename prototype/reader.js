@@ -14,6 +14,10 @@
     try { localStorage.setItem(storageKey+key,JSON.stringify([...set])); } catch {}
   }
   const saved=read("saved"), seen=read("seen");
+  // An archived URL may never appear in the small daily snapshot. Retain just
+  // its byline and title with the device bookmark, never the fetched article.
+  const savedIndex=new Map([...read("saved-index")].filter(pair=>
+    Array.isArray(pair) && pair[0]===pair[1]?.url && FeedCore.canonical(pair[0]) && saved.has(pair[0])));
   const sessionKey="the-feed-session-v2";
   function remember(snapshot) {
     try {sessionStorage.setItem(sessionKey,JSON.stringify(snapshot));} catch {}
@@ -95,21 +99,28 @@
       b.setAttribute("aria-label",saved.has(a.url)?"取消收藏":"收藏文章");
     };
     const b=button("",()=>{
-      if(saved.has(a.url)) saved.delete(a.url); else saved.add(a.url);
+      if(saved.has(a.url)) {
+        saved.delete(a.url);
+        savedIndex.delete(a.url);
+      } else {
+        saved.add(a.url);
+        if(a.archive) savedIndex.set(a.url,{...a,excerpts:[]});
+      }
       update();
       persist("saved",saved);
+      persist("saved-index",savedIndex);
       status(saved.has(a.url)?"已收藏":"已取消收藏");
     },"save");
     b.append(icon("saved"));
     update();
     return b;
   }
-  function openArticle(url,i) {
+  function openArticle(url,i,selected) {
     if(Number.isInteger(i) && queue?.entries[i]?.row.url===url) {
       queue.position=i;
       remember(queue.snapshotAt(i));
     }
-    const row=queue?.entries[i]?.row || articles.find(a=>a.url===url);
+    const row=selected || queue?.entries[i]?.row || articles.find(a=>a.url===url);
     if(!row) return;
     reader={row,scroll:window.scrollY};
     try { history.pushState({feedDetail:true},""); } catch {}
@@ -145,10 +156,12 @@
     const story=element("article","article");
     const h=element("h1","",previewCopy(a).title);
     h.tabIndex=-1;
-    story.append(element("div","meta",categories[a.category]+(a.date?"   ·   "+date(a.date):"")),h);
+    const stamp=a.archive?.date || (a.date?date(a.date):"");
+    story.append(element("div","meta",(a.archive?.type||categories[a.category])+(stamp?"   ·   "+stamp:"")),h);
     const bodies=a.excerpts.filter(t=>!FeedCore.titleOnly(t));
     for(const text of bodies) story.append(element("p","excerpt",text));
-    story.append(element("p","subtle",bodies.length?"以上为来源摘编，完整内容见原文。":"这个来源只提供了标题。"));
+    const hint=element("p","subtle",bodies.length?"以上为来源摘编，完整内容见原文。":"这个来源只提供了标题。");
+    story.append(hint);
     const source=element("a","source-link","查看原文");
     source.append(icon("external"));
     source.href=a.url;
@@ -156,15 +169,16 @@
     source.rel="noopener noreferrer";
     story.append(source);
     view.append(controls,story);
+    if(a.archive?.readable) live?.readArchive(a,story,hint);
     live?.appendReadingTask(a);
   }
   function listRow(a) {
     const row=element("article","row"), h=element("h2");
     const copy=previewCopy(a);
     const meta=element("div","row-meta");
-    meta.append(element("span","label",categories[a.category]),element("span","source-name",a.source));
-    if(a.date) meta.append(element("span","stamp",date(a.date,true)));
-    h.append(button(copy.title,()=>openArticle(a.url),"title"));
+    meta.append(element("span","label",a.archive?.type||categories[a.category]),element("span","source-name",a.source));
+    if(a.archive?.date || a.date) meta.append(element("span","stamp",a.archive?.date||date(a.date,true)));
+    h.append(button(copy.title,()=>openArticle(a.url,undefined,a),"title"));
     row.append(meta,h);
     if(copy.body) row.append(element("p","",copy.body));
     return row;
@@ -209,7 +223,8 @@
     if(mode==="latest") filters();
     if(mode==="saved") view.append(element("h1","page-name","收藏"));
     const filtered=live?live.filtered(articles):articles;
-    const rows=mode==="saved"?latest(articles.filter(x=>saved.has(x.url))):latest(filtered,category);
+    const rows=mode==="saved"?latest([...articles.filter(x=>saved.has(x.url) && !savedIndex.has(x.url)),
+      ...savedIndex.values()]):latest(filtered,category);
     if(!rows.length) view.append(empty(mode==="saved"?"还没有收藏":"暂无可读文章",mode==="saved"?
       "在发现页或文章右上角轻点书签。":"等服务器同步，或切回「全部」看看。"));
     for(const a of rows) view.append(listRow(a));

@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from ingest import open_db
-from personal import Refresh, mutate, payload
+from personal import Refresh, archive_page, mutate, payload
 
 HERE = Path(__file__).resolve().parent
 PROTOTYPE = HERE.parent / "prototype"
@@ -146,9 +146,15 @@ def server(host, port, path, keys=None):
                 return self.json(403, {"error": "主机不匹配"})
             if route == "/login":
                 return self.send(200, "text/html; charset=utf-8", LOGIN) if password else self.redirect("/")
-            if route == "/api/feed":
+            if route in ("/api/feed", "/api/archive"):
                 if not self.valid():
                     return self.json(401, {"error": "请先登录"})
+                if route == "/api/archive":
+                    params = parse_qs(urlsplit(self.path).query)
+                    page = archive_page(path, {k: v[0] for k, v in params.items()})
+                    if page is None:
+                        return self.json(404, {"error": "未找到已启用的博客"})
+                    return self.json(200, page)
                 return self.render()
             if route == "/" and not self.valid():
                 return self.redirect("/login")

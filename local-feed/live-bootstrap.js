@@ -107,12 +107,12 @@ window.theFeedLive = function createLiveReader({
     const bad = (data.sources || []).filter(s => s.error);
     summary.textContent = (offline ? "离线缓存" : bad.length ? "部分来源未同步" :
       payload.hosted ? "私人阅读台" : payload.authenticated ? "私人服务器" : "本地服务器") +
-      " · " + data.cards.length + " 篇" + (bad.length ? " · " + bad.length+" 个异常" : "");
+      " · 近期 " + data.cards.length + " 条" + (bad.length ? " · " + bad.length+" 个异常" : "");
     $("issue").textContent = data.generated_at ? "同步于 "+time(data.generated_at) : "等待首次采集";
     receive(data, manual);
     clearTimeout(timer);
     if (data.refreshing && !offline) {
-      summary.textContent = "同步中 · "+data.cards.length+" 篇";
+      summary.textContent = "同步中 · 近期 "+data.cards.length+" 条";
       timer=setTimeout(load,4500);
     }
   }
@@ -359,11 +359,126 @@ window.theFeedLive = function createLiveReader({
     editor.prepend(fields,profiles,url,name,note);
     return editor;
   }
+  // Keep the archive page (including the current query) when opening a story.
+  // A late response must never replace a different author's page.
+  let archive=null;
+  const totalLabel=n=>Number(n).toLocaleString("zh-CN");
+  const isBlog=s=>s.enabled && Number.isInteger(s.archive_count);
+  function archiveHome() {
+    archive={};
+    render();
+    window.scrollTo(0,0);
+  }
+  async function openArchive(id,filters={}) {
+    const args={id,q:"",year:"",kind:"",order:"new",page:1,...filters};
+    const state=archive={args};
+    render();
+    window.scrollTo(0,0);
+    try {
+      state.result=(await call("/api/archive?"+new URLSearchParams(args))).payload;
+    } catch {
+      state.error="未能读取归档，请检查网络。";
+    }
+    if(archive===state) render();
+  }
+  async function readArchive(a,story,hint) {
+    hint.textContent="正在读取公开正文…";
+    try {
+      const params=new URLSearchParams({id:a.sourceId,read:a.url});
+      const {payload}=await call("/api/archive?"+params);
+      if(!story.isConnected) return;
+      if(!payload.text) throw Error();
+      story.querySelectorAll(".excerpt").forEach(node=>node.remove());
+      hint.before(el("div","excerpt archived-body",payload.text));
+      hint.textContent="纯文本阅读 · 图片、公式和原始排版请见原文。";
+    } catch {
+      hint.textContent="暂时无法读取正文，可以打开原文。";
+    }
+  }
+  function drawArchive() {
+    const {args,result,error}=archive;
+    const blogs=data.subscriptions.filter(isBlog);
+    const back=()=>{
+      archive=null;
+      render();
+      window.scrollTo(0,0);
+    };
+    const sub=blogs.find(s=>s.id===args?.id);
+    if(!sub) {
+      view.append(section("博客归档",textButton(manage?"管理关注":"关注动态",back)));
+      const list=el("div","archive-authors");
+      for(const s of blogs) {
+        const entry=button("",()=>openArchive(s.id),"archive-author");
+        entry.append(el("span","",s.name),el("span","meta",totalLabel(s.archive_count)+" 条"));
+        list.append(entry);
+      }
+      if(!blogs.length) list.append(minor("暂无已启用的博客。"));
+      view.append(list);
+      return;
+    }
+    view.append(section(sub.name,textButton("全部博客",archiveHome)));
+    if(!result) {
+      const status=minor(error||"正在读取归档…");
+      status.setAttribute("role","status");
+      view.append(status);
+      if(error) view.append(textButton("重新加载",()=>openArchive(sub.id,args)));
+      return;
+    }
+    const {kinds,years,cards,total,count,page,pages}=result;
+    const tools=el("div","archive-tools");
+    const searchForm=el("form","archive-search");
+    const query=field("搜索这位作者的文章标题",args.q,120,"search");
+    const submit=el("button","text-button","搜索");
+    submit.type="submit";
+    const apply=changes=>openArchive(sub.id,{...args,q:query.value.trim(),page:1,...changes});
+    searchForm.append(query,submit);
+    searchForm.onsubmit=e=>{e.preventDefault();apply({});};
+    query.onsearch=()=>{if(args.q && !query.value && archive?.args===args) apply({});};
+    const selectors=el("div","archive-selects");
+    const addChoice=(key,name,options)=>{
+      const select=el("select");
+      select.setAttribute("aria-label",name);
+      for(const [value,label] of options) select.add(new Option(label,value));
+      select.value=args[key];
+      select.onchange=()=>apply(key==="kind"?{kind:select.value,year:""}:{[key]:select.value});
+      const wrapper=el("div","archive-select");
+      wrapper.append(select);
+      selectors.append(wrapper);
+    };
+    if(Object.keys(kinds).length>1)
+      addChoice("kind","内容类型",[["","全部类型"],...Object.keys(kinds).sort((a,b)=>Number(b==="文章")-Number(a==="文章")).map(k=>[k,k+" · "+totalLabel(kinds[k])])]);
+    if(Object.keys(years).length)
+      addChoice("year","年份",[["","全部年份"],...Object.keys(years).sort().reverse().filter(y=>y!=="none").map(y=>[y,y+" 年"]),
+        ...(years.none?[["none","未标日期"]]:[])]);
+    addChoice("order","排序",[["new","从新到旧"],["old","从旧到新"]]);
+    tools.append(searchForm,selectors);
+    const status=el("div","archive-status");
+    const filtered=args.q || args.kind || args.year;
+    status.append(minor(filtered?"找到 "+totalLabel(total)+" 条 · 共 "+totalLabel(count)+" 条":"共收录 "+totalLabel(count)+" 条"));
+    if(filtered) status.append(textButton("清除筛选",()=>openArchive(sub.id)));
+    else if(kinds["文章"] && kinds["文章"]<count)
+      status.append(textButton("只看文章",()=>apply({kind:"文章",year:""})));
+    view.append(tools,status);
+    for(const card of cards) {
+      const a=FeedCore.groupCards([card])[0];
+      if(!a) continue;
+      a.archive={type:card.archive_type||"文章",date:(card.published_at||"").slice(0,10),readable:card.readable};
+      view.append(listRow(a));
+    }
+    if(!total) view.append(el("p","subtle",filtered?"没有匹配的文章，试试其他关键词或年份。":"暂未收到文章。"));
+    if(pages>1) {
+      const pager=el("div","archive-pages");
+      pager.append(button("上一页",()=>apply({page:page-1}),"text-button",page===1),
+        minor(page+" / "+pages),button("下一页",()=>apply({page:page+1}),"text-button",page===pages));
+      view.append(pager);
+    }
+  }
   function sourceRow(s,state) {
     const item=el("div","source-entry");
     const row=el("div","task-main");
     const manual=s.kind==="x"&&!data.x_ready;
     const title=manual?link(s.name,s.url):button(s.name,()=>{
+      if(isBlog(s)) return openArchive(s.id);
       sourceId=s.id;
       manage=false;
       resetFilters();
@@ -389,8 +504,8 @@ window.theFeedLive = function createLiveReader({
     else row.append(title,on);
     const label=FeedCore.categories[s.category] || s.category;
     const syncInfo=manual?"仅保存账号 · 未启用 X API":!s.enabled?"已暂停":!state?"等待首次采集":state.error?"同步失败":
-      time(state.fetched_at)+" · "+state.article_count+" 条";
-    const info=details(label+" · "+syncInfo,"fold"+(s.enabled&&state?.error?" requires":""));
+      time(state.fetched_at)+(isBlog(s)?"":" · "+state.article_count+" 条");
+    const info=details(label+" · "+(isBlog(s)?"归档 "+totalLabel(s.archive_count)+" 条 · ":"")+syncInfo,"fold"+(s.enabled&&state?.error?" requires":""));
     if (state?.error) info.append(el("div","problem",state.error));
     info.append(link(s.url,s.url));
     const note=field("为什么关注",s.note,160);
@@ -473,14 +588,18 @@ window.theFeedLive = function createLiveReader({
       return true;
     }
     if (mode==="latest") {
+      if (archive) { drawArchive(); return true; }
       if (manage) { drawManagement(); return true; }
       const sub=(data.subscriptions||[]).find(s=>s.id===sourceId && s.enabled);
       if (!sub) sourceId="";
-      view.append(section(sub?sub.name:"关注动态",textButton("管理关注",()=>{
+      const links=el("div","follow-links");
+      if (data.subscriptions?.some(isBlog)) links.append(textButton("博客归档",archiveHome));
+      links.append(textButton("管理关注",()=>{
         manage=true;
         search="";
         render();
-      })));
+      }));
+      view.append(section(sub?sub.name:"关注动态",links));
       if (sub) view.append(textButton("全部来源",()=>{sourceId="";resetFilters();render();}));
     }
     return false;
@@ -524,8 +643,8 @@ window.theFeedLive = function createLiveReader({
     },"action secondary",Boolean(exists()));
     view.append(add);
   }
-  return {init,draw,appendReadingTask,clearMessage:()=>message(""),
-    leavePage(){manage=false; message("");},
+  return {init,draw,appendReadingTask,readArchive,clearMessage:()=>message(""),
+    leavePage(){archive=null;manage=false; message("");},
     filtered(rows){
       return sourceId ? FeedCore.inSource(rows,data.subscriptions.find(s=>s.id===sourceId)) : rows;
     },

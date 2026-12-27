@@ -333,3 +333,23 @@ body[data-screen=reader]{padding-top:0}
 @media(min-width:720px) and (min-height:520px){
   #appearance{inset:0;margin:auto;border:1px solid var(--rule);border-radius:24px}
 }
+
+/* Long-running blogs share the same reading surface as the daily feed. */
+.follow-links,.archive-author,.archive-status,.archive-pages{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.follow-links{gap:16px;flex:none}
+.follow-links .text-button,.archive-status .text-button{white-space:nowrap}
+.archive-author{width:100%;text-align:left;border-bottom:1px solid var(--rule);min-height:58px;padding:10px 0;font-weight:600}
+.archive-author .meta{font-size:.9rem;white-space:nowrap;font-weight:400}
+.archive-author:active{color:var(--accent)}
+.archive-tools{display:grid;gap:10px;margin:14px 0 6px}
+.archive-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.archive-search .text-button{padding:0 5px}
+.archive-selects{display:flex;gap:7px}
+.archive-select{position:relative;min-width:0;flex:1}
+.archive-select select{appearance:none;padding:9px 23px 9px 9px;text-overflow:ellipsis}
+.archive-select::after{content:"";position:absolute;right:11px;top:40%;pointer-events:none;width:6px;height:6px;transform:rotate(45deg);border:solid var(--soft);border-width:0 1.5px 1.5px 0}
+.archive-status,.archive-pages{min-height:44px;border-bottom:1px solid var(--rule)}
+.archive-pages{margin:14px 0 0;border:0}
+.archive-pages button{padding:0 8px}
+.archive-pages button:disabled{color:var(--dim);opacity:.55}
+.archived-body{overflow-wrap:anywhere;tab-size:3}
